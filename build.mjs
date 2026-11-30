@@ -38,6 +38,53 @@ const pages = [
   desc: ['News, stories and updates from Hariom Ashram Kadwapani: cow care, gurukul and environment.', 'हरिओम आश्रम कड़वापानी की खबरें, कहानियाँ और अपडेट: गौसेवा, गुरुकुल और पर्यावरण।'],
   body: (L, u) => `<div class="container"><div class="cards">${postCards(L, u, posts)}</div></div>` },
 
+{ key: 'thank-you', path: 'thank-you/', noindex: true, title: ['Thank You', 'धन्यवाद'],
+  desc: ['Thank you for your donation to Hariom Ashram Kadwapani.', 'हरिओम आश्रम कड़वापानी को दान देने के लिए धन्यवाद।'],
+  body: (L, u) => `<div class="container ty" id="ty" data-lang="${L('en', 'hi')}" data-loc="${L('en-IN', 'hi-IN')}" data-home="${u('')}">
+  <section class="ty-hero">
+    <span class="ty-check" aria-hidden="true">${icon('heart')}</span>
+    <h2 class="ty-title">${L('Thank you', 'धन्यवाद')}<span id="ty-name"></span>!</h2>
+    <p class="ty-lead" id="ty-lead" data-with="${L('Your donation of ₹{amt} has been received.', 'आपका ₹{amt} का दान प्राप्त हो गया है।')}" data-without="${L('Your donation has been received.', 'आपका दान प्राप्त हो गया है।')}"></p>
+    <p class="ty-hari">${L('Hari Om 🙏', 'हरि ॐ 🙏')}</p>
+  </section>
+  <div class="ty-grid">
+    <section class="ty-msg">
+      <p>${L('From everyone at Hariom Ashram Kadwapani, thank you from the bottom of our hearts.', 'हरिओम आश्रम कड़वापानी के सभी सदस्यों की ओर से आपका हृदय से आभार।')}</p>
+      <p>${L('Your gift reaches us in the foothills near Dehradun, where it turns into fodder and medicine for rescued cows, meals and learning for our gurukul children, and saplings for the hills. You are now part of that care, and we are truly grateful.', 'आपका दान देहरादून के पास पहाड़ की तलहटी में हम तक पहुँचता है, जहाँ यह रेस्क्यू की गई गायों के चारे और दवा, गुरुकुल के बच्चों के भोजन और शिक्षा, तथा पहाड़ों में नए पौधों में बदल जाता है। अब आप भी इस सेवा का हिस्सा हैं, और हम सच में आभारी हैं।')}</p>
+      <h3>${L('What happens next', 'आगे क्या होगा')}</h3>
+      <ul class="ty-list">
+        <li>${L('Razorpay will send a payment confirmation to your phone or email shortly.', 'Razorpay शीघ्र ही आपके फोन या ईमेल पर भुगतान की पुष्टि भेजेगा।')}</li>
+        <li>${L('Keep the receipt on this page for your records, or share it using the buttons.', 'इस पृष्ठ की रसीद अपने रिकॉर्ड के लिए रखें, या बटनों से साझा करें।')}</li>
+        <li>${L('Any question? WhatsApp us on', 'कोई प्रश्न? हमें WhatsApp करें:')} <a href="${ORG.whatsapp}" target="_blank" rel="noopener">${ORG.whatsappDisplay}</a>.</li>
+      </ul>
+      <p class="ty-quote">${L('Gau seva is the highest seva. May your kindness return to you many times over.', 'गौसेवा सर्वश्रेष्ठ सेवा है। आपकी यह दया आपके जीवन में कई गुना होकर लौटे।')}</p>
+      <p class="ty-actions"><a class="btn btn-ghost dark" href="${u('')}">${L('Back to home', 'होम पर जाएँ')}</a> <a class="btn btn-ghost dark" href="${u('our-work/')}">${L('See our work', 'हमारा कार्य देखें')}</a></p>
+    </section>
+    <aside class="ty-receipt-wrap">
+      <article class="ty-receipt" id="ty-receipt" hidden>
+        <header><strong>${L(ORG.name.en, ORG.name.hi)}</strong><small>${L(ORG.addr.en, ORG.addr.hi)}</small><span class="ty-badge">${L('Donation receipt', 'दान रसीद')}</span></header>
+        <dl>
+          <div><dt>${L('Amount', 'राशि')}</dt><dd id="r-amt"></dd></div>
+          <div id="r-name-row"><dt>${L('Donor', 'दानदाता')}</dt><dd id="r-name"></dd></div>
+          <div><dt>${L('Date', 'दिनांक')}</dt><dd id="r-date"></dd></div>
+          <div><dt>${L('Payment ID', 'भुगतान ID')}</dt><dd id="r-id"></dd></div>
+          <div><dt>${L('Status', 'स्थिति')}</dt><dd>${L('Received with thanks', 'धन्यवाद सहित प्राप्त')}</dd></div>
+        </dl>
+        <footer>${ORG.email} · ${ORG.whatsappDisplay}</footer>
+      </article>
+      <div class="ty-share" id="ty-share" hidden data-subject="${L('My donation to Hariom Ashram Kadwapani', 'हरिओम आश्रम कड़वापानी को मेरा दान')}"
+        data-text="${L('I donated ₹{amt} to Hariom Ashram Kadwapani (cows, gurukul and environment).\\nPayment ID: {id}\\nDate: {date}\\nYou can give too:', 'मैंने हरिओम आश्रम कड़वापानी (गौसेवा, गुरुकुल और पर्यावरण) को ₹{amt} दान किए।\\nभुगतान ID: {id}\\nदिनांक: {date}\\nआप भी दान कर सकते हैं:')}"
+        data-copied="${L('Copied to clipboard', 'क्लिपबोर्ड पर कॉपी हो गया')}">
+        <h3>${L('Share receipt', 'रसीद साझा करें')}</h3>
+        <button type="button" class="btn btn-primary" data-share="wa">${icon('whatsapp-f')} WhatsApp</button>
+        <button type="button" class="btn btn-ghost dark" data-share="mail">${icon('mail')} ${L('Email', 'ईमेल')}</button>
+        <button type="button" class="btn btn-ghost dark" data-share="print">${L('Print / Save PDF', 'प्रिंट / PDF सहेजें')}</button>
+        <button type="button" class="btn btn-ghost dark" data-share="more">${L('More…', 'अन्य…')}</button>
+        <p class="note" id="ty-share-msg" role="status"></p>
+      </div>
+    </aside>
+  </div></div>` },
+
 { key: 'contact', path: 'contact/', title: ['Contact Us', 'संपर्क करें'],
   desc: ['Contact Hariom Ashram Kadwapani, Karbari Grant, Dehradun 248171: phone, WhatsApp, email hoaddun@gmail.com, social media and map.', 'हरिओम आश्रम कड़वापानी, करबारी ग्रांट, देहरादून, उत्तराखंड 248171 से संपर्क करें। WhatsApp, सोशल मीडिया और मानचित्र।'],
   body: (L, u) => `<div class="container two-col"><div>
@@ -153,7 +200,7 @@ function render(page, lang = 'en') {
 ${isNotFound ? '' : `<link rel="canonical" href="${url}">`}${alternates}
 <meta property="og:type" content="${page.post ? 'article' : 'website'}"><meta property="og:site_name" content="${esc(ORG.name.en)}"><meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(D)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${ogImg}"><meta property="og:image:type" content="image/webp"><meta property="og:image:width" content="${ogW}"><meta property="og:image:height" content="${ogH}"><meta property="og:image:alt" content="${esc(T)}"><meta property="og:locale" content="${hi ? 'hi_IN' : 'en_IN'}"><meta property="og:locale:alternate" content="${hi ? 'en_IN' : 'hi_IN'}">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(full)}"><meta name="twitter:description" content="${esc(D)}"><meta name="twitter:image" content="${ogImg}"><meta name="twitter:image:alt" content="${esc(T)}">
-<meta name="robots" content="index,follow,max-image-preview:large"><meta name="author" content="${esc(ORG.name.en)}"><meta name="geo.region" content="IN-UT"><meta name="geo.placename" content="Dehradun">
+<meta name="robots" content="${page.noindex ? 'noindex,nofollow' : 'index,follow,max-image-preview:large'}"><meta name="author" content="${esc(ORG.name.en)}"><meta name="geo.region" content="IN-UT"><meta name="geo.placename" content="Dehradun">
 <meta name="theme-color" content="#2E7D32">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,7 +248,7 @@ for (const lang of LANGS) for (const page of pages) {
   const dir = path.join(OUT, prefix(lang), page.path);
   fs.mkdirSync(dir, { recursive: true });
   fs.writeFileSync(path.join(dir, 'index.html'), fix(render(page, lang)));
-  urls.push([lang, page]);
+  if (!page.noindex) urls.push([lang, page]);
 }
 // lastmod: the newest post date for blog pages, otherwise the date of the last git commit (stable between rebuilds)
 let siteDate = new Date().toISOString().slice(0, 10);

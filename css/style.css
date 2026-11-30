@@ -189,6 +189,29 @@ main>div>section.impact{padding:0}
 .amt-box input{display:block;width:100%;margin-top:4px;padding:10px 12px;border:1px solid #ccc;border-radius:8px;font-size:16px}
 .amt-err{color:#b00020;min-height:1.2em;margin:0 0 8px;font-size:14px}
 
+/* Thank-you page */
+.ty-hero{text-align:center;background:linear-gradient(135deg,#f0f7ee,#fff4e8);border-radius:20px;padding:36px 20px;margin-bottom:28px}
+.ty-check{display:inline-flex;width:64px;height:64px;border-radius:50%;background:#e8710a;color:#fff;align-items:center;justify-content:center;margin-bottom:12px}
+.ty-check svg{width:30px;height:30px}
+.ty-title{font-family:'Playfair Display',serif;font-size:clamp(28px,5vw,42px);color:#2e7d32;margin:0 0 8px}
+.ty-lead{font-size:18px;margin:0 0 6px}.ty-hari{font-size:20px;margin:0;color:#b45309;font-weight:600}
+.ty-grid{display:grid;gap:28px;grid-template-columns:1fr}
+@media(min-width:820px){.ty-grid{grid-template-columns:1.2fr 1fr;align-items:start}}
+.ty-msg p{line-height:1.7}.ty-list{padding-left:20px;line-height:1.8}
+.ty-quote{border-left:4px solid #e8710a;padding-left:14px;font-style:italic;color:#555}
+.ty-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ty-receipt{background:#fff;border:1px solid #e5e0d5;border-top:5px solid #2e7d32;border-radius:12px;padding:20px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.ty-receipt header{text-align:center;border-bottom:1px dashed #ccc;padding-bottom:12px;margin-bottom:12px}
+.ty-receipt header small{display:block;color:#666;margin:2px 0 8px}
+.ty-badge{display:inline-block;background:#2e7d32;color:#fff;border-radius:999px;padding:3px 12px;font-size:13px}
+.ty-receipt dl{margin:0}.ty-receipt dl div{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #f0ece3}
+.ty-receipt dt{color:#666}.ty-receipt dd{margin:0;font-weight:600;text-align:right;word-break:break-all}
+.ty-receipt footer{text-align:center;color:#666;font-size:13px;margin-top:12px}
+.ty-share{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px}.ty-share h3{width:100%;margin:0}.ty-share .note{width:100%;margin:0}
+@media print{.topbar,.site-header,.site-footer,.page-head,.ty-hero,.ty-msg,.ty-share,.pay-modal,.amt-modal,.skip{display:none!important}
+.ty-grid{display:block}.ty-receipt{box-shadow:none;border:1px solid #999;max-width:520px;margin:0 auto}}
+.ty-title::after{display:none}.ty-receipt dl{display:block}.ty-receipt dd{color:inherit}
+
 /* ===== Header v4 ===== */
 .site-header{transition:box-shadow .2s}
 .site-header.scrolled{box-shadow:0 6px 20px rgba(20,48,26,.08)}

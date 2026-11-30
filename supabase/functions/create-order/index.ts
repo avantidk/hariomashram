@@ -26,7 +26,7 @@ Deno.serve(async (req) => {
     if (!r.ok) { console.error('Razorpay order failed', r.status, JSON.stringify(order)); return json({ error: 'Could not create order' }, 502); }
 
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-    const { error: dbErr } = await db.from('donations').insert({ order_id: order.id, amount_paise: order.amount, donor_name: donor, purpose: String(purpose || 'general').slice(0, 40) });
+    const { error: dbErr } = await db.from('donations').insert({ order_id: order.id, amount_inr: order.amount / 100, donor_name: donor, purpose: String(purpose || 'general').slice(0, 40) });
     if (dbErr) console.error('donations insert failed', JSON.stringify(dbErr));
     return json({ order_id: order.id, amount: order.amount, key_id: keyId });
   } catch (_) {

@@ -76,10 +76,9 @@
           description: hi ? 'दान' : 'Donation',
           prefill: name ? { name: name } : undefined,
           theme: { color: '#b45309' },
-          handler: function () {
-            var m = $('#donate-msg');
-            if (m) m.textContent = hi ? 'धन्यवाद! आपका दान प्राप्त हुआ।' : 'Thank you! Your donation was received.';
-            else alert(hi ? 'धन्यवाद! आपका दान प्राप्त हुआ।' : 'Thank you! Your donation was received.');
+          handler: function (resp) {
+            var q = '?a=' + encodeURIComponent(o.amount / 100) + '&p=' + encodeURIComponent(resp && resp.razorpay_payment_id || '') + (name ? '&n=' + encodeURIComponent(name) : '');
+            location.href = (hi ? '/hi' : '') + '/thank-you/' + q;
           }
         });
         rz.open();
@@ -136,6 +135,33 @@
       e.preventDefault(); if (menu && menu.classList.contains('open')) setMenu(false); askAmount();
     });
   });
+
+  // ---- Thank-you page: fills the receipt from the URL and wires the share buttons ----
+  var ty = $('#ty');
+  if (ty) {
+    var P = new URLSearchParams(location.search), amt = Number(P.get('a')), pid = P.get('p') || '', nm = (P.get('n') || '').slice(0, 80);
+    var loc = ty.dataset.loc, lead = $('#ty-lead');
+    var amtTxt = amt > 0 ? amt.toLocaleString('en-IN') : '';
+    lead.textContent = amt > 0 ? lead.dataset.with.replace('{amt}', amtTxt) : lead.dataset.without;
+    if (nm) $('#ty-name').textContent = ', ' + nm;
+    if (amt > 0 && pid) {
+      var dt = new Date().toLocaleString(loc, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+      $('#r-amt').textContent = '₹' + amtTxt; $('#r-date').textContent = dt; $('#r-id').textContent = pid;
+      if (nm) $('#r-name').textContent = nm; else $('#r-name-row').hidden = true;
+      $('#ty-receipt').hidden = false; $('#ty-share').hidden = false;
+      var sh = $('#ty-share'), site = location.origin + (ty.dataset.lang === 'hi' ? '/hi' : '') + '/donate/';
+      var text = sh.dataset.text.replace(/\\n/g, '\n').replace('{amt}', amtTxt).replace('{id}', pid).replace('{date}', dt) + '\n' + site;
+      var msg = $('#ty-share-msg');
+      sh.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-share]'); if (!b) return; var k = b.dataset.share;
+        if (k === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+        else if (k === 'mail') location.href = 'mailto:?subject=' + encodeURIComponent(sh.dataset.subject) + '&body=' + encodeURIComponent(text);
+        else if (k === 'print') window.print();
+        else if (navigator.share) navigator.share({ title: sh.dataset.subject, text: text }).catch(function () {});
+        else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { msg.textContent = sh.dataset.copied; });
+      });
+    }
+  }
 
   // Contact form: opens the visitor's email app with the message addressed to the ashram
   var f = $('#contact-form');
