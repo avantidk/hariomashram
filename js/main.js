@@ -105,7 +105,11 @@
   $$('a[href$="/donate/"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
-      e.preventDefault(); if (menu && menu.classList.contains('open')) setMenu(false); openPay();
+      var inp = $('#custom-amount'), amt = inp ? Number(inp.value) : 0, cb = $('[data-donate][data-custom]');
+      if (!inp) return; // no amount picker on this page: go to the Donate page to choose one
+      e.preventDefault(); if (menu && menu.classList.contains('open')) setMenu(false);
+      if (amt >= 1) checkout(amt, cb && cb.dataset.purpose);
+      else { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
     });
   });
 
