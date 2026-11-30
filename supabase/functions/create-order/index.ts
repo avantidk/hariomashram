@@ -1,0 +1,33 @@
+// Creates a Razorpay order and records it. Secrets: RAZORPAY_KEY_ID, RAZORPAY_KEY_SECRET
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const cors = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, apikey, content-type, x-client-info',
+};
+const json = (b: unknown, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { ...cors, 'Content-Type': 'application/json' } });
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors });
+  try {
+    const { amount, purpose } = await req.json();
+    const rupees = Math.floor(Number(amount));
+    if (!rupees || rupees < 1 || rupees > 500000) return json({ error: 'Invalid amount' }, 400);
+
+    const keyId = Deno.env.get('RAZORPAY_KEY_ID')!, secret = Deno.env.get('RAZORPAY_KEY_SECRET')!;
+    const r = await fetch('https://api.razorpay.com/v1/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Basic ' + btoa(`${keyId}:${secret}`) },
+      body: JSON.stringify({ amount: rupees * 100, currency: 'INR', notes: { purpose: String(purpose || 'general').slice(0, 40) } }),
+    });
+    const order = await r.json();
+    if (!r.ok) return json({ error: 'Could not create order' }, 502);
+
+    const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    await db.from('donations').insert({ order_id: order.id, amount_paise: order.amount, purpose: String(purpose || 'general').slice(0, 40) });
+    return json({ order_id: order.id, amount: order.amount, key_id: keyId });
+  } catch (_) {
+    return json({ error: 'Bad request' }, 400);
+  }
+});

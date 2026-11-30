@@ -52,7 +52,40 @@
     modal.hidden = true; document.documentElement.classList.remove('pay-open');
     if (lastFocus) lastFocus.focus();
   }
-  window.HariomDonate = { start: function (d) { openPay(d && d.amount); } };
+  // With a chosen amount: open Razorpay Checkout directly (order created by a Supabase Edge Function).
+  // Without an amount, or if anything fails: fall back to the Razorpay.me pop-up above.
+  function loadCheckout(cb) {
+    if (window.Razorpay) return cb(true);
+    var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js';
+    s.onload = function () { cb(true); }; s.onerror = function () { cb(false); }; document.head.appendChild(s);
+  }
+  function checkout(amount, purpose) {
+    var url = modal && modal.dataset.sbUrl, key = modal && modal.dataset.sbKey;
+    if (!url || !key) return openPay(amount);
+    var hi = document.documentElement.lang === 'hi';
+    fetch(url + '/functions/v1/create-order', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key },
+      body: JSON.stringify({ amount: amount, purpose: purpose })
+    }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) {
+      loadCheckout(function (ok) {
+        if (!ok) return openPay(amount);
+        var rz = new window.Razorpay({
+          key: o.key_id, order_id: o.order_id, amount: o.amount, currency: 'INR',
+          name: hi ? 'हरिओम आश्रम कड़वापानी' : 'Hariom Ashram Kadwapani',
+          description: hi ? 'दान' : 'Donation',
+          theme: { color: '#b45309' },
+          handler: function () {
+            var m = $('#donate-msg');
+            if (m) m.textContent = hi ? 'धन्यवाद! आपका दान प्राप्त हुआ।' : 'Thank you! Your donation was received.';
+            else alert(hi ? 'धन्यवाद! आपका दान प्राप्त हुआ।' : 'Thank you! Your donation was received.');
+          }
+        });
+        rz.open();
+      });
+    }).catch(function () { openPay(amount); });
+  }
+  window.HariomDonate = { start: function (d) { if (d && d.amount) checkout(d.amount, d.purpose); else openPay(); } };
   if (modal) {
     modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-pay-close]')) closePay(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closePay(); });
@@ -65,7 +98,7 @@
       if (b.hasAttribute('data-custom')) amount = Number($('#custom-amount').value);
       if (!amount || amount < 1) { if (msg) msg.textContent = msg.dataset.invalid; return; }
       if (msg) msg.textContent = '';
-      openPay(amount);
+      checkout(amount, b.dataset.purpose);
     });
   });
   // Every "Donate" link (header, menu, footer, banners) opens the same pop-up; the link still works without JavaScript
@@ -83,6 +116,13 @@
     var name = f.name.value.trim(), contact = f.contact.value.trim(), text = f.message.value.trim();
     if (!name || !contact || !text) { $('#form-msg').textContent = f.dataset.fill; return; }
     var body = text + '\n\n— ' + name + '\n' + contact;
+    var url = modal && modal.dataset.sbUrl, key = modal && modal.dataset.sbKey;
+    if (url && key) {
+      fetch(url + '/rest/v1/contact_messages', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=minimal' }, body: JSON.stringify({ name: name, contact: contact, message: text }) })
+        .then(function (r) { if (!r.ok) throw 0; $('#form-msg').textContent = f.dataset.sent; f.reset(); })
+        .catch(function () { location.href = 'mailto:' + f.dataset.email + '?subject=' + encodeURIComponent(f.dataset.subject + ': ' + name) + '&body=' + encodeURIComponent(body); $('#form-msg').textContent = f.dataset.sent; });
+      return;
+    }
     location.href = 'mailto:' + f.dataset.email + '?subject=' + encodeURIComponent(f.dataset.subject + ': ' + name) + '&body=' + encodeURIComponent(body);
     $('#form-msg').textContent = f.dataset.sent;
   });

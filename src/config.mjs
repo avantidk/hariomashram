@@ -15,6 +15,9 @@ export const ORG = {
   ],
   // Online donations: Razorpay.me page, opened in a pop-up on the site by every Donate button
   razorpay: 'https://razorpay.me/@hariomashram',
+  // Supabase: public (publishable) key only; secrets live in Supabase Edge Function secrets
+  supabaseUrl: 'https://wxkgqzjiluyuvaasltoa.supabase.co',
+  supabaseKey: 'sb_publishable_PDEUlf_BxXfDKPIj2EeHHw_5vIHyJvD',
   social: {
     Facebook: 'https://www.facebook.com/hoaddun',
     Instagram: 'https://www.instagram.com/hoaddun',
