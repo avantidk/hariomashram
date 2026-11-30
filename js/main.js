@@ -37,25 +37,53 @@
     });
   });
 
-  // Donation hook: wire Razorpay Checkout + Supabase here later.
-  // Replace window.HariomDonate.start with a function that opens Razorpay and records the payment.
-  window.HariomDonate = window.HariomDonate || {
-    start: function (d) { var m = $('#donate-msg'); if (m) m.textContent = m.dataset.soon + ' (₹' + d.amount + ')'; }
-  };
+  // ---- Donations: every Donate button opens the Razorpay.me page in a pop-up on the site ----
+  var modal = $('#pay-modal'), frame = modal && modal.querySelector('iframe'), lastFocus = null;
+  function openPay(amount) {
+    if (!modal) return;
+    var msg = amount ? modal.dataset.amt.replace('{amt}', Number(amount).toLocaleString('en-IN')) : modal.dataset.any;
+    $('#pay-amt').textContent = msg;
+    if (!frame.getAttribute('src')) { frame.addEventListener('load', function () { modal.classList.add('loaded'); }); frame.src = modal.dataset.src; }
+    lastFocus = document.activeElement;
+    modal.hidden = false; document.documentElement.classList.add('pay-open');
+    modal.querySelector('[data-pay-close]').focus();
+  }
+  function closePay() {
+    modal.hidden = true; document.documentElement.classList.remove('pay-open');
+    if (lastFocus) lastFocus.focus();
+  }
+  window.HariomDonate = { start: function (d) { openPay(d && d.amount); } };
+  if (modal) {
+    modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-pay-close]')) closePay(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closePay(); });
+  }
+  // Amount buttons on the Donate page and campaign pages
   $$('[data-donate]').forEach(function (b) {
     b.addEventListener('click', function () {
+      var msg = $('#donate-msg');
       var amount = Number(b.dataset.amount);
       if (b.hasAttribute('data-custom')) amount = Number($('#custom-amount').value);
-      if (!amount || amount < 1) { $('#donate-msg').textContent = $('#donate-msg').dataset.invalid; return; }
-      window.HariomDonate.start({ amount: amount, purpose: b.dataset.purpose });
+      if (!amount || amount < 1) { if (msg) msg.textContent = msg.dataset.invalid; return; }
+      if (msg) msg.textContent = '';
+      openPay(amount);
+    });
+  });
+  // Every "Donate" link (header, menu, footer, banners) opens the same pop-up; the link still works without JavaScript
+  $$('a[href$="/donate/"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
+      e.preventDefault(); if (menu && menu.classList.contains('open')) setMenu(false); openPay();
     });
   });
 
-  // Contact form hook: wire a Supabase insert here later.
+  // Contact form: opens the visitor's email app with the message addressed to the ashram
   var f = $('#contact-form');
   if (f) f.addEventListener('submit', function (e) {
     e.preventDefault();
-    var ok = f.name.value.trim() && f.contact.value.trim() && f.message.value.trim();
-    $('#form-msg').textContent = ok ? f.dataset.soon : f.dataset.fill;
+    var name = f.name.value.trim(), contact = f.contact.value.trim(), text = f.message.value.trim();
+    if (!name || !contact || !text) { $('#form-msg').textContent = f.dataset.fill; return; }
+    var body = text + '\n\n— ' + name + '\n' + contact;
+    location.href = 'mailto:' + f.dataset.email + '?subject=' + encodeURIComponent(f.dataset.subject + ': ' + name) + '&body=' + encodeURIComponent(body);
+    $('#form-msg').textContent = f.dataset.sent;
   });
 })();

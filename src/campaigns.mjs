@@ -125,7 +125,7 @@ const donateAside = (L, u, c) => `<aside class="dcard"><h3>${L('Choose an amount
 ${c.amounts.length ? `<div class="chips">${c.amounts.map(a => `<button type="button" class="chip" data-chip="${a}">${inr(a)}</button>`).join('')}<button type="button" class="chip" data-chip="other">${L('Other', 'अन्य')}</button></div>` : ''}
 <label class="amt-input">₹ <input id="custom-amount" type="number" min="1" inputmode="numeric" placeholder="${L('Your contribution', 'आपका योगदान')}" aria-label="${L('Amount in rupees', 'राशि (रुपये)')}"></label>
 <button class="btn btn-primary block" data-donate data-custom data-purpose="${c.purpose}">${icon('heart')} ${L('Donate', 'दान करें')}</button>
-<p id="donate-msg" class="note" role="status" data-soon="${L('Online donation will be enabled soon. Meanwhile please use the bank details on the Transparency page.', 'ऑनलाइन दान जल्द ही शुरू होगा। तब तक कृपया पारदर्शिता पृष्ठ पर दिए बैंक विवरण का उपयोग करें।')}" data-invalid="${L('Please enter a valid amount.', 'कृपया सही राशि दर्ज करें।')}"></p>
+<p id="donate-msg" class="note" role="status" data-invalid="${L('Please enter a valid amount.', 'कृपया सही राशि दर्ज करें।')}"></p>
 ${progress(L, c)}
 <p class="small">${icon('shield')} ${L('80G tax exempted. Send your payment screenshot on WhatsApp for the receipt.', '80G कर-मुक्त। रसीद के लिए भुगतान का स्क्रीनशॉट WhatsApp पर भेजें।')}</p>
 <p class="small"><a href="${u('transparency/')}">${icon('file')} ${L('Bank & UPI details', 'बैंक एवं UPI विवरण')}</a> · <a href="${ORG.whatsapp}" target="_blank" rel="noopener">${icon('whatsapp-f')} WhatsApp</a></p></aside>`;

@@ -8,6 +8,13 @@ export const ORG = {
   },
   whatsapp: 'https://api.whatsapp.com/send?phone=918193989452',
   whatsappDisplay: '+91 81939 89452',
+  email: 'hoaddun@gmail.com',
+  phones: [ // first is the main number; the WhatsApp one is marked
+    { display: '+91 98975 04931', tel: '+919897504931' },
+    { display: '+91 81939 89452', tel: '+918193989452', whatsapp: true }
+  ],
+  // Online donations: Razorpay.me page, opened in a pop-up on the site by every Donate button
+  razorpay: 'https://razorpay.me/@hariomashram',
   social: {
     Facebook: 'https://www.facebook.com/hoaddun',
     Instagram: 'https://www.instagram.com/hoaddun',

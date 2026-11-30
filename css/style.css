@@ -294,3 +294,24 @@ html[lang=hi] .faq summary h2{font-family:"Noto Sans Devanagari",sans-serif}
 .faq-i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#eef6ee;color:var(--green-d);transition:transform .2s}
 .faq[open] .faq-i{transform:rotate(180deg);background:var(--orange);color:#fff}
 .faq p{margin:0;padding:0 20px 18px;color:#3a4636}
+
+/* ===== Donation pop-up ===== */
+html.pay-open{overflow:hidden}
+.pay-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(16,30,18,.62);backdrop-filter:blur(2px)}
+.pay-modal[hidden]{display:none}
+.pay-box{display:flex;flex-direction:column;width:min(520px,100%);height:min(760px,100%);background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.35)}
+.pay-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:16px 18px;border-bottom:1px solid var(--line);background:var(--cream)}
+.pay-head h2{font-size:1.15rem;margin:0;color:var(--green-d);display:flex;align-items:center;gap:8px}
+.pay-head h2::after{display:none}
+.pay-head h2 .i{color:var(--orange)}
+.pay-head p{margin:4px 0 0;font-size:.88rem;color:var(--ink)}
+.pay-close{flex:none;display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer}
+.pay-close:hover{background:#f4f4f4}
+.pay-frame{position:relative;flex:1;background:#f7f7f7}
+.pay-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:transparent}
+.pay-loading{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--muted);font-size:.9rem}
+.pay-modal.loaded .pay-loading{display:none}
+.pay-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;padding:10px 18px;border-top:1px solid var(--line);font-size:.78rem;color:var(--muted)}
+.pay-foot span{display:flex;align-items:center;gap:6px}
+.pay-foot a{color:var(--orange-d);font-weight:600;display:inline-flex;align-items:center;gap:4px}
+@media(max-width:560px){.pay-modal{padding:0}.pay-box{width:100%;height:100%;border-radius:0}}

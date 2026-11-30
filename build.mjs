@@ -22,7 +22,7 @@ const donateCards = (L) => `
   <article class="card donate"><h3>${L('Medical Aid Kit', 'चिकित्सा किट')}</h3><p class="amt">₹2,100</p><p>${L('Treatment for injured cows.', 'घायल गायों का उपचार।')}</p><button class="btn btn-primary" data-donate data-amount="2100" data-purpose="medical">${icon("heart")} ${L("Donate", "दान करें")}</button></article>
   <article class="card donate"><h3>${L('Any Amount', 'कोई भी राशि')}</h3><label class="amt-input">₹ <input id="custom-amount" type="number" min="1" inputmode="numeric" placeholder="${L('Amount', 'राशि')}" aria-label="${L('Amount in rupees', 'राशि (रुपये)')}"></label><p>${L('Give what you wish.', 'अपनी इच्छानुसार दें।')}</p><button class="btn btn-primary" data-donate data-custom data-purpose="custom">${icon("heart")} ${L("Donate", "दान करें")}</button></article>
 </div>
-<p id="donate-msg" class="note" role="status" data-soon="${L('Online donation will be enabled soon. Meanwhile please use the bank details on this page.', 'ऑनलाइन दान जल्द ही शुरू होगा। तब तक कृपया इस पृष्ठ पर दिए बैंक विवरण का उपयोग करें।')}" data-invalid="${L('Please enter a valid amount.', 'कृपया सही राशि दर्ज करें।')}"></p>`;
+<p id="donate-msg" class="note" role="status" data-invalid="${L('Please enter a valid amount.', 'कृपया सही राशि दर्ज करें।')}"></p>`;
 
 
 const pages = [
@@ -39,12 +39,12 @@ const pages = [
   body: (L, u) => `<div class="container"><div class="cards">${postCards(L, u, posts)}</div></div>` },
 
 { key: 'contact', path: 'contact/', title: ['Contact Us', 'संपर्क करें'],
-  desc: ['Contact Hariom Ashram Kadwapani, Karbari Grant, Dehradun, Uttarakhand 248171. WhatsApp, social media and map.', 'हरिओम आश्रम कड़वापानी, करबारी ग्रांट, देहरादून, उत्तराखंड 248171 से संपर्क करें। WhatsApp, सोशल मीडिया और मानचित्र।'],
+  desc: ['Contact Hariom Ashram Kadwapani, Karbari Grant, Dehradun 248171: phone, WhatsApp, email hoaddun@gmail.com, social media and map.', 'हरिओम आश्रम कड़वापानी, करबारी ग्रांट, देहरादून, उत्तराखंड 248171 से संपर्क करें। WhatsApp, सोशल मीडिया और मानचित्र।'],
   body: (L, u) => `<div class="container two-col"><div>
-  <address><p class="row">${icon('home')}<strong>${L(ORG.name.en, ORG.name.hi)}</strong></p><p class="row">${icon('pin')}<span>${L(ORG.addr.en, ORG.addr.hi)}</span></p><p class="row">${icon('whatsapp-f')}<a href="${ORG.whatsapp}" target="_blank" rel="noopener">${ORG.whatsappDisplay}</a></p></address>
+  <address><p class="row">${icon('home')}<strong>${L(ORG.name.en, ORG.name.hi)}</strong></p><p class="row">${icon('pin')}<span>${L(ORG.addr.en, ORG.addr.hi)}</span></p>${ORG.phones.map(p => `<p class="row">${icon(p.whatsapp ? 'whatsapp-f' : 'phone')}<span><a href="tel:${p.tel}">${p.display}</a>${p.whatsapp ? ` · <a href="${ORG.whatsapp}" target="_blank" rel="noopener">${L('WhatsApp', 'WhatsApp')}</a>` : ''}</span></p>`).join('')}<p class="row">${icon('mail')}<a href="mailto:${ORG.email}">${ORG.email}</a></p></address>
   <p class="social">${socialLinks()}</p>
   <a class="btn btn-ghost dark" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Kadwapani+Karbari+Grant+Dehradun+248171">${L('Open in Google Maps', 'गूगल मैप्स में खोलें')}</a></div>
-  <form id="contact-form" class="form" novalidate data-fill="${L('Please fill all fields.', 'कृपया सभी फ़ील्ड भरें।')}" data-soon="${L('Thank you! Form submission will be enabled soon. Please message us on WhatsApp meanwhile.', 'धन्यवाद! फ़ॉर्म जल्द शुरू होगा। तब तक कृपया WhatsApp पर संदेश भेजें।')}">
+  <form id="contact-form" class="form" novalidate data-fill="${L('Please fill all fields.', 'कृपया सभी फ़ील्ड भरें।')}" data-email="${ORG.email}" data-subject="${L('Message from the website', 'वेबसाइट से संदेश')}" data-sent="${L('Your email app has opened with the message. Please press Send there. You can also write to us on WhatsApp.', 'आपका ईमेल ऐप संदेश के साथ खुल गया है। कृपया वहाँ भेजें दबाएँ। आप WhatsApp पर भी लिख सकते हैं।')}">
   <label><span>${L('Your name', 'आपका नाम')}</span><input name="name" required autocomplete="name"></label>
   <label><span>${L('Email or phone', 'ईमेल या फोन')}</span><input name="contact" required></label>
   <label><span>${L('Message', 'संदेश')}</span><textarea name="message" rows="4" required></textarea></label>
@@ -114,7 +114,8 @@ function render(page, lang = 'en') {
   const [ogW, ogH] = webpSize(`assets/img/${ogName}.webp`);
   const ld = [{ '@context': 'https://schema.org', '@type': 'NGO', '@id': SITE_URL + '/#org', name: ORG.name.en, alternateName: 'Hariom Ashram', url: SITE_URL + '/', logo: SITE_URL + '/assets/logo-large.webp', image: ogImg, foundingDate: '2006',
     description: 'Gaushala, gurukul and environment work at Kadwapani, Karbari Grant, Dehradun, Uttarakhand.', sameAs: Object.values(ORG.social), areaServed: 'Uttarakhand, India', knowsLanguage: ['en', 'hi'],
-    contactPoint: { '@type': 'ContactPoint', telephone: '+91-8193989452', contactType: 'customer support', availableLanguage: ['en', 'hi'] },
+    email: ORG.email, telephone: ORG.phones[0].tel,
+    contactPoint: ORG.phones.map(p => ({ '@type': 'ContactPoint', telephone: p.tel, email: ORG.email, contactType: 'customer support', availableLanguage: ['en', 'hi'] })),
     address: { '@type': 'PostalAddress', streetAddress: 'Kadwapani, Karbari Grant', addressLocality: 'Dehradun', addressRegion: 'Uttarakhand', postalCode: '248171', addressCountry: 'IN' } },
     { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE_URL + '/#website', name: ORG.name.en, alternateName: [ORG.name.hi, 'Hariom Ashram'], url: SITE_URL + '/', inLanguage: ['en', 'hi'], publisher: { '@id': SITE_URL + '/#org' } },
     { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, name: full, description: D, inLanguage: lang, isPartOf: { '@id': SITE_URL + '/#website' }, primaryImageOfPage: ogImg }];
@@ -132,7 +133,7 @@ function render(page, lang = 'en') {
   <div class="container foot-grid">
     <div class="foot-brand"><a class="foot-logo" href="${u('')}"><span class="foot-logo-img"><img src="/assets/logo.webp" alt="" width="${LOGO_W}" height="64" loading="lazy" decoding="async"></span><span><strong>${footName}</strong><small>गौशाला । गुरुकुल । पर्यावरण</small></span></a>
       <p>${L('A not-for-profit ashram serving cows, children and the environment near Dehradun since 2006.', '2006 से देहरादून के पास गौमाता, बच्चों और पर्यावरण की सेवा करने वाला एक गैर-लाभकारी आश्रम।')}</p>
-      <ul class="foot-contact"><li>${icon('pin')}<span>${footAddr}</span></li><li>${icon('whatsapp-f')}<a href="${ORG.whatsapp}" target="_blank" rel="noopener">${ORG.whatsappDisplay}</a></li><li>${icon('shield')}<span>${taxShort(L)}</span></li></ul>
+      <ul class="foot-contact"><li>${icon('pin')}<span>${footAddr}</span></li><li>${icon('phone')}<span>${ORG.phones.map(p => `<a href="tel:${p.tel}">${p.display}</a>`).join('<br>')}</span></li><li>${icon('whatsapp-f')}<a href="${ORG.whatsapp}" target="_blank" rel="noopener">WhatsApp ${ORG.whatsappDisplay}</a></li><li>${icon('mail')}<a href="mailto:${ORG.email}">${ORG.email}</a></li><li>${icon('shield')}<span>${taxShort(L)}</span></li></ul>
       <p class="social">${socialLinks()}</p></div>
     ${fcol(L('Our Work', 'हमारा कार्य'), [['animal-rescue/', L('Animal Rescue', 'पशु रक्षा')], ['gaushalas-cow-shelters/', L('Gaushalas', 'गौशालाएँ')], ['gurukul/', L('Gurukul', 'गुरुकुल')], ['environment/', L('Environment', 'पर्यावरण')], ['our-work/', L('All our work', 'हमारे सभी कार्य')]])}
     ${fcol(L('Get Involved', 'जुड़ें'), [['donate/', L('Donate', 'दान करें')], ['campaigns/', L('Campaigns', 'अभियान')], ['csr/', L('CSR Partnership', 'CSR साझेदारी')], ['contact/', L('Visit or Volunteer', 'आश्रम आएँ या स्वयंसेवा करें')], ['faq/', L('FAQ', 'सामान्य प्रश्न')]])}
@@ -174,6 +175,13 @@ ${hi || isNotFound ? '' : `<script>try{if(localStorage.getItem('lang')==='hi')lo
     <button type="button" class="menu-btn" aria-label="${menuLbl}" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button></div></div></header>
 <main id="main">${head}<div class="${page.key === 'home' ? '' : 'section'}">${body}</div></main>
 ${footer}
+<div class="pay-modal" id="pay-modal" hidden data-src="${ORG.razorpay}" data-amt="${L('Amount you chose: ₹{amt}. Please enter this amount on the payment page.', 'आपकी चुनी राशि: ₹{amt}। कृपया भुगतान पृष्ठ पर यही राशि दर्ज करें।')}" data-any="${L('Enter any amount you wish on the payment page.', 'भुगतान पृष्ठ पर अपनी इच्छानुसार कोई भी राशि दर्ज करें।')}">
+  <div class="pay-box" role="dialog" aria-modal="true" aria-labelledby="pay-title">
+    <div class="pay-head"><div><h2 id="pay-title">${icon('heart')} ${L('Donate to Hariom Ashram', 'हरिओम आश्रम को दान करें')}</h2><p id="pay-amt"></p></div><button type="button" class="pay-close" data-pay-close aria-label="${L('Close', 'बंद करें')}">${icon('close')}</button></div>
+    <div class="pay-frame"><p class="pay-loading">${L('Loading the secure payment page…', 'सुरक्षित भुगतान पृष्ठ लोड हो रहा है…')}</p><iframe title="${L('Razorpay payment page', 'Razorpay भुगतान पृष्ठ')}" allow="payment" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+    <div class="pay-foot"><span>${icon('lock')} ${L('Secured by Razorpay · UPI, cards, net banking · 80G receipt on request', 'Razorpay द्वारा सुरक्षित · UPI, कार्ड, नेट बैंकिंग · अनुरोध पर 80G रसीद')}</span><a href="${ORG.razorpay}" target="_blank" rel="noopener" data-pay-new>${L('Page not loading? Open in a new window', 'पृष्ठ नहीं खुल रहा? नई विंडो में खोलें')} ${icon('external')}</a></div>
+  </div>
+</div>
 <script src="/js/main.js" defer></script>
 </body></html>`;
 }

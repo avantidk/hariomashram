@@ -8,7 +8,7 @@ export const LEGAL_UPDATED = '2026-11-30';
 const fmt = (d, lang) => new Date(d).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 const updated = L => `<p class="updated">${L('Last updated: ' + fmt(LEGAL_UPDATED, 'en'), 'अंतिम अद्यतन: ' + fmt(LEGAL_UPDATED, 'hi'))}</p>`;
 const wa = L => `<a href="${ORG.whatsapp}" target="_blank" rel="noopener">${L('WhatsApp', 'WhatsApp')} ${ORG.whatsappDisplay}</a>`;
-const contactBlock = L => `<div class="box legal-contact"><h2>${L('Contact us', 'संपर्क करें')}</h2><p><strong>${L(ORG.name.en, ORG.name.hi)}</strong><br>${L(ORG.addr.en, ORG.addr.hi)}<br>${wa(L)}</p></div>`;
+const contactBlock = L => `<div class="box legal-contact"><h2>${L('Contact us', 'संपर्क करें')}</h2><p><strong>${L(ORG.name.en, ORG.name.hi)}</strong><br>${L(ORG.addr.en, ORG.addr.hi)}<br>${L('Phone', 'फोन')}: ${ORG.phones.map(p => `<a href="tel:${p.tel}">${p.display}</a>`).join(', ')}<br>${wa(L)}<br>${L('Email', 'ईमेल')}: <a href="mailto:${ORG.email}">${ORG.email}</a></p></div>`;
 
 // sections: [[enHeading, hiHeading, [[enPara, hiPara], ...]], ...]  A paragraph starting with "- " becomes a list item.
 const prose = (L, sections) => sections.map(([eh, hh, paras]) => {
@@ -30,14 +30,14 @@ const faqs = [
    'Hariom Ashram is a not-for-profit organisation at Kadwapani, Karbari Grant, Dehradun, founded in 2006 by Mahant Anupamand Giri Ji Maharaj. It runs gaushalas for rescued cows, a gurukul for underprivileged children and environment work such as tree plantation.',
    'हरिओम आश्रम कड़वापानी, करबारी ग्रांट, देहरादून स्थित एक गैर-लाभकारी संस्था है, जिसकी स्थापना 2006 में महंत अनुपमानंद गिरि जी महाराज ने की। यह रेस्क्यू की गई गायों के लिए गौशालाएँ, वंचित बच्चों के लिए गुरुकुल और वृक्षारोपण जैसे पर्यावरण कार्य करता है।'],
   ['How can I donate?', 'मैं दान कैसे कर सकता/सकती हूँ?',
-   'You can donate by bank transfer to the ashram’s account (details are on the Donate and Transparency pages). After transferring, send the payment screenshot on WhatsApp so we can issue your receipt. Online payment on the website will be enabled soon.',
-   'आप आश्रम के बैंक खाते में ट्रांसफर करके दान कर सकते हैं (विवरण दान और पारदर्शिता पृष्ठ पर हैं)। ट्रांसफर के बाद भुगतान का स्क्रीनशॉट WhatsApp पर भेजें, ताकि हम आपकी रसीद जारी कर सकें। वेबसाइट पर ऑनलाइन भुगतान जल्द शुरू होगा।'],
+   'Click any Donate button on this website to pay online through Razorpay, our secure payment partner, using UPI, card, net banking or wallet. You can also donate by bank transfer to the ashram’s account (details are on the Donate and Transparency pages).',
+   'इस वेबसाइट के किसी भी “दान करें” बटन पर क्लिक करके हमारे सुरक्षित भुगतान साझेदार Razorpay से UPI, कार्ड, नेट बैंकिंग या वॉलेट द्वारा ऑनलाइन दान करें। आप आश्रम के बैंक खाते में ट्रांसफर करके भी दान कर सकते हैं (विवरण दान और पारदर्शिता पृष्ठ पर हैं)।'],
   ['Is my donation tax-exempt?', 'क्या मेरा दान कर-मुक्त है?',
    'Yes. Donations to Hariom Ashram Kadwapani are tax exempted under section 80G(5)(iii) of the Income Tax Act, registration number AABTH0927L22LK01. Please share your name, address and PAN with your payment details so the receipt can carry them.',
    'हाँ। हरिओम आश्रम कड़वापानी को दिया गया दान आयकर अधिनियम की धारा 80G(5)(iii) के अंतर्गत कर-मुक्त है, पंजीकरण संख्या AABTH0927L22LK01। कृपया भुगतान विवरण के साथ अपना नाम, पता और PAN भेजें, ताकि रसीद में ये शामिल हो सकें।'],
   ['How will I get my donation receipt?', 'मुझे दान की रसीद कैसे मिलेगी?',
-   'Send the payment screenshot or transaction reference on WhatsApp at ' + ORG.whatsappDisplay + '. We will send your receipt on the same number.',
-   'भुगतान का स्क्रीनशॉट या ट्रांज़ैक्शन संदर्भ WhatsApp ' + ORG.whatsappDisplay + ' पर भेजें। हम आपकी रसीद उसी नंबर पर भेज देंगे।'],
+   'Online payments get an instant payment confirmation from Razorpay by email or SMS. For your 80G receipt, send the payment screenshot or transaction reference with your name, address and PAN on WhatsApp at ' + ORG.whatsappDisplay + ' or by email to ' + ORG.email + '.',
+   'ऑनलाइन भुगतान की पुष्टि Razorpay से तुरंत ईमेल या SMS द्वारा मिलती है। 80G रसीद के लिए भुगतान का स्क्रीनशॉट या ट्रांज़ैक्शन संदर्भ अपने नाम, पते और PAN के साथ WhatsApp ' + ORG.whatsappDisplay + ' पर या ईमेल ' + ORG.email + ' पर भेजें।'],
   ['Where is the ashram located?', 'आश्रम कहाँ स्थित है?',
    'The ashram is at Kadwapani, Karbari Grant, Dehradun, Uttarakhand 248171, India. You can find it on Google Maps from our Contact page.',
    'आश्रम कड़वापानी, करबारी ग्रांट, देहरादून, उत्तराखंड 248171, भारत में स्थित है। संपर्क पृष्ठ से आप इसे गूगल मैप्स पर देख सकते हैं।'],
@@ -72,7 +72,7 @@ const privacyPage = {
     [
       ['Information we collect', 'हम कौन-सी जानकारी लेते हैं', [
         ['- Information you give us: your name, phone number or email, postal address, PAN (for 80G receipts) and any message you send us through the contact form, WhatsApp or other channels.', '- आपके द्वारा दी गई जानकारी: नाम, फोन नंबर या ईमेल, डाक पता, PAN (80G रसीद के लिए) और संपर्क फ़ॉर्म, WhatsApp या अन्य माध्यमों से भेजा गया कोई भी संदेश।'],
-        ['- Donation details: the amount, date, purpose and payment reference of your donation. We do not store your card, UPI PIN or bank login details; payments are handled by your bank or the payment gateway.', '- दान विवरण: आपके दान की राशि, तिथि, उद्देश्य और भुगतान संदर्भ। हम आपके कार्ड, UPI PIN या बैंक लॉगिन विवरण संग्रहीत नहीं करते; भुगतान आपके बैंक या पेमेंट गेटवे द्वारा संसाधित होता है।'],
+        ['- Donation details: the amount, date, purpose and payment reference of your donation. Online payments are processed by Razorpay, our payment partner; we never see or store your card, UPI PIN or bank login details.', '- दान विवरण: आपके दान की राशि, तिथि, उद्देश्य और भुगतान संदर्भ। ऑनलाइन भुगतान हमारे भुगतान साझेदार Razorpay द्वारा संसाधित होता है; हम आपके कार्ड, UPI PIN या बैंक लॉगिन विवरण न देखते हैं, न संग्रहीत करते हैं।'],
         ['- Technical information: like most websites, our hosting provider may record basic technical data such as your IP address, browser type and the pages you visit, for security and to keep the site working.', '- तकनीकी जानकारी: अधिकांश वेबसाइटों की तरह, हमारा होस्टिंग प्रदाता सुरक्षा और साइट के संचालन के लिए आपका IP पता, ब्राउज़र का प्रकार और देखे गए पृष्ठ जैसी बुनियादी जानकारी दर्ज कर सकता है।']]],
       ['How we use your information', 'हम आपकी जानकारी का उपयोग कैसे करते हैं', [
         ['- To process your donation and issue receipts, including 80G receipts.', '- आपका दान संसाधित करने और 80G सहित रसीद जारी करने के लिए।'],
@@ -84,7 +84,7 @@ const privacyPage = {
       ['Cookies and local storage', 'कुकीज़ और लोकल स्टोरेज', [
         ['This website does not use advertising or tracking cookies. It saves only your language choice (English or Hindi) in your browser so the site opens in that language next time. Fonts are loaded from Google Fonts, which may receive your IP address.', 'यह वेबसाइट विज्ञापन या ट्रैकिंग कुकीज़ का उपयोग नहीं करती। यह केवल आपकी भाषा का चुनाव (अंग्रेज़ी या हिंदी) आपके ब्राउज़र में सहेजती है, ताकि अगली बार साइट उसी भाषा में खुले। फ़ॉन्ट Google Fonts से लोड होते हैं, जिसे आपका IP पता मिल सकता है।']]],
       ['Third-party links', 'अन्य वेबसाइटों के लिंक', [
-        ['Our site links to WhatsApp, Facebook, Instagram, YouTube and Google Maps. Those services have their own privacy policies, which apply when you use them.', 'हमारी साइट WhatsApp, Facebook, Instagram, YouTube और Google Maps से जुड़ी है। इन सेवाओं की अपनी गोपनीयता नीतियाँ हैं, जो उनके उपयोग पर लागू होती हैं।']]],
+        ['Online donations are made on Razorpay’s payment page, and our site links to WhatsApp, Facebook, Instagram, YouTube and Google Maps. Those services have their own privacy policies, which apply when you use them.', 'ऑनलाइन दान Razorpay के भुगतान पृष्ठ पर होता है, और हमारी साइट WhatsApp, Facebook, Instagram, YouTube और Google Maps से जुड़ी है। इन सेवाओं की अपनी गोपनीयता नीतियाँ हैं, जो उनके उपयोग पर लागू होती हैं।']]],
       ['How long we keep information and how we protect it', 'जानकारी कितने समय तक रखी जाती है और कैसे सुरक्षित है', [
         ['We keep donation records for as long as Indian tax and accounting law requires, and other information only as long as it is needed. Access is limited to the people who need it to do their work, and we take reasonable care to keep it safe.', 'हम दान रिकॉर्ड उतने समय तक रखते हैं जितना भारतीय कर और लेखा कानून के अनुसार आवश्यक है, और अन्य जानकारी केवल आवश्यकता तक। जानकारी तक पहुँच केवल उन्हीं लोगों तक सीमित है जिन्हें कार्य के लिए इसकी आवश्यकता है, और हम इसे सुरक्षित रखने का उचित ध्यान रखते हैं।']]],
       ['Your choices and rights', 'आपके विकल्प और अधिकार', [
@@ -144,7 +144,7 @@ const refundPage = {
       ['Cancellations', 'रद्दीकरण', [
         ['Since the ashram does not sell products or services, there is nothing to ship or cancel. If you set up a recurring donation in future, you can stop it at any time by contacting us.', 'चूँकि आश्रम कोई उत्पाद या सेवा नहीं बेचता, इसलिए भेजने या रद्द करने के लिए कुछ नहीं है। भविष्य में यदि आप नियमित दान शुरू करते हैं, तो हमसे संपर्क करके उसे कभी भी रोक सकते हैं।']]],
       ['How to request a refund', 'धनवापसी का अनुरोध कैसे करें', [
-        ['Message us on WhatsApp at ' + ORG.whatsappDisplay + ' with your name, the date and amount of the donation, the payment reference and the reason for your request.', 'WhatsApp ' + ORG.whatsappDisplay + ' पर अपना नाम, दान की तिथि और राशि, भुगतान संदर्भ और अनुरोध का कारण भेजें।']]]
+        ['Message us on WhatsApp at ' + ORG.whatsappDisplay + ' or email ' + ORG.email + ' with your name, the date and amount of the donation, the payment reference (Razorpay payment ID or bank UTR) and the reason for your request.', 'WhatsApp ' + ORG.whatsappDisplay + ' या ईमेल ' + ORG.email + ' पर अपना नाम, दान की तिथि और राशि, भुगतान संदर्भ (Razorpay पेमेंट ID या बैंक UTR) और अनुरोध का कारण भेजें।']]]
     ])
 };
 
