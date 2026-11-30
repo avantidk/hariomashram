@@ -9,7 +9,7 @@ export const ORG = {
   whatsapp: 'https://api.whatsapp.com/send?phone=918193989452',
   whatsappDisplay: '+91 81939 89452',
   social: {
-    Facebook: 'http://www.fb.com/hoaddun',
+    Facebook: 'https://www.facebook.com/hoaddun',
     Instagram: 'https://www.instagram.com/hoaddun',
     YouTube: 'https://www.youtube.com/@hoaddun'
   },

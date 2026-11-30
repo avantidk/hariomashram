@@ -11,7 +11,7 @@ const split = (text, photo, rev) => `<div class="two-col${rev ? ' rev' : ''}"><d
 
 export default [
 // ---------------- Home ----------------
-{ key: 'home', path: '', title: ['Gaushala, Gurukul & Environment in Dehradun', 'देहरादून में गौशाला, गुरुकुल और पर्यावरण सेवा'],
+{ key: 'home', path: '', title: ['Gaushala & Gurukul in Dehradun', 'देहरादून में गौशाला और गुरुकुल'],
   desc: ['Hariom Ashram Kadwapani, Karbari Grant, Dehradun: gaushalas, gurukul education and environment work. Donate with 80G tax benefit.', 'हरिओम आश्रम कड़वापानी, करबारी ग्रांट, देहरादून: गौशालाएँ, गुरुकुल शिक्षा और पर्यावरण कार्य। 80G कर-लाभ के साथ दान करें।'],
   body: (L, u) => [
     `<section class="hero"><div class="container hero-grid">
@@ -168,7 +168,7 @@ export default [
 
 // ---------------- Gurukul ----------------
 { key: 'gurukul', path: 'gurukul/', crumbs: ['work'], title: ['Gurukul', 'गुरुकुल'],
-  desc: ['Hariom Ashram gurukul shelters and educates underprivileged children, blending Vedic tradition with modern schooling. Partner Kanya Gurukul supports over 50 girls.', 'हरिओम आश्रम का गुरुकुल वंचित बच्चों को आश्रय और शिक्षा देता है, वैदिक परंपरा और आधुनिक शिक्षा के मेल के साथ। सहयोगी कन्या गुरुकुल 50 से अधिक बालिकाओं की सेवा करता है।'],
+  desc: ['Hariom Ashram gurukul gives underprivileged children shelter and schooling, blending Vedic tradition with modern education. Kanya Gurukul supports 50+ girls.', 'हरिओम आश्रम का गुरुकुल वंचित बच्चों को आश्रय और शिक्षा देता है, वैदिक परंपरा और आधुनिक शिक्षा के मेल के साथ। सहयोगी कन्या गुरुकुल 50 से अधिक बालिकाओं की सेवा करता है।'],
   body: (L, u) => [
     section('', split(`<p class="lead-d">${L('We are reviving the spirit of the gurukul: learning rooted in Vedic tradition and blended with modern education, for children who need it most.', 'हम गुरुकुल की भावना को पुनर्जीवित कर रहे हैं: वैदिक परंपरा पर आधारित और आधुनिक शिक्षा से जुड़ी शिक्षा, उन बच्चों के लिए जिन्हें इसकी सबसे अधिक आवश्यकता है।')}</p>
       <h2>${L('Support for needy children', 'ज़रूरतमंद बच्चों को सहयोग')}</h2>

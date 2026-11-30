@@ -138,6 +138,6 @@ export const campaignPages = campaigns.map(c => ({
 
 campaignPages.unshift({
   key: 'campaigns', path: 'campaigns/', title: ['Campaigns', 'अभियान'],
-  desc: ['Donation campaigns of Hariom Ashram Kadwapani: cow fodder kit, cow medical aid kit, meals for children, celebrations and token support. All donations are 80G tax exempted.', 'हरिओम आश्रम कड़वापानी के दान अभियान: गौ चारा किट, गौ चिकित्सा किट, बच्चों के लिए भोजन, उत्सव और सांकेतिक सहयोग। सभी दान 80G कर-मुक्त हैं।'],
+  desc: ['Donate to a Hariom Ashram campaign: cow fodder, cow medical aid, meals for children, celebrations or token support. All donations are 80G tax exempted.', 'हरिओम आश्रम कड़वापानी के दान अभियान: गौ चारा किट, गौ चिकित्सा किट, बच्चों के लिए भोजन, उत्सव और सांकेतिक सहयोग। सभी दान 80G कर-मुक्त हैं।'],
   body: (L, u) => `<div class="container"><p class="lead-d">${L('Choose a cause close to your heart. Every campaign supports the cows, children and Gausevaks of Hariom Ashram.', 'अपने हृदय के निकट कोई अभियान चुनें। हर अभियान हरिओम आश्रम की गौमाताओं, बच्चों और गौसेवकों का सहयोग करता है।')}</p><div class="cards">${campaigns.map(c => campaignCard(L, u, c)).join('')}</div>${taxNote(L)}</div>${cta(L, u)}`
 });

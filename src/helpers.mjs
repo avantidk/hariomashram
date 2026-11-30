@@ -1,5 +1,23 @@
 export const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-export const img = (n, alt, w, h, extra = '') => `<img src="/assets/img/${n}.webp" alt="${esc(alt)}" width="${w}" height="${h}" loading="lazy" decoding="async" ${extra}>`;
+import fs from 'node:fs';
+// Real pixel size of a WebP (VP8 / VP8L / VP8X), so width/height always match the file's aspect ratio (no layout shift).
+const sizes = {};
+export function webpSize(file) {
+  if (sizes[file]) return sizes[file];
+  const b = fs.readFileSync(file), t = b.toString('ascii', 12, 16);
+  let w, h;
+  if (t === 'VP8 ') { w = b.readUInt16LE(26) & 0x3fff; h = b.readUInt16LE(28) & 0x3fff; }
+  else if (t === 'VP8L') { const v = b.readUInt32LE(21); w = (v & 0x3fff) + 1; h = ((v >> 14) & 0x3fff) + 1; }
+  else { w = b.readUIntLE(24, 3) + 1; h = b.readUIntLE(27, 3) + 1; }
+  return (sizes[file] = [w, h]);
+}
+// w = intended display width; height is derived from the real image so the aspect ratio is always correct.
+export const img = (n, alt, w, _h, extra = '') => {
+  const [rw, rh] = webpSize(`assets/img/${n}.webp`);
+  const W = Math.min(w, rw), H = Math.round(W * rh / rw);
+  const lazy = /loading=/.test(extra) ? '' : ' loading="lazy"';
+  return `<img src="/assets/img/${n}.webp" alt="${esc(alt)}" width="${W}" height="${H}"${lazy} decoding="async" ${extra}>`.replace(' >', '>');
+};
 
 // Inline SVG icons (24x24). Stroke icons by default; names ending in "-f" are filled brand glyphs.
 const P = {

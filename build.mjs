@@ -1,17 +1,16 @@
-// Static site generator: node build.mjs  ->  writes ./public (English at /, Hindi at /hi/)
+// Static site generator: node build.mjs  ->  writes the site to the repo root (English at /, Hindi at /hi/)
 import fs from 'node:fs';
 import path from 'node:path';
 import { SITE_URL, ORG } from './src/config.mjs';
 import { posts } from './src/posts.mjs';
-import { esc, img, icon } from './src/helpers.mjs';
+import { esc, img, icon, webpSize } from './src/helpers.mjs';
 import { taxNote, bankBox, workCards, cta } from './src/blocks.mjs';
 import contentPages from './src/content.mjs';
 import { campaigns, campaignPages } from './src/campaigns.mjs';
 
 const OUT = '.';
-// L(en, hi): returns the English text and records the Hindi pair; the browser swaps text when the user toggles language.
-let reg = new Map();
-const L = (en, hi) => { if (reg.has(en) && reg.get(en) !== hi) console.warn('Conflicting translation for:', en); reg.set(en, hi); return en; };
+// L(en, hi): picks the text for the language being rendered. Every page is built twice: English at /path/, Hindi at /hi/path/.
+let L = en => en;
 const fmtDate = (d, lang) => new Date(d).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 
 // ---------- page bodies: (L, u) => html.  L(en,hi) picks language, u(path) builds a language-aware URL ----------
@@ -63,16 +62,23 @@ function postCards(L, u, list) {
 pages.splice(0, 0, ...contentPages, ...campaignPages);
 // blog posts become pages too
 for (const p of posts) {
-  pages.push({ key: 'post-' + p.slug, path: `blog/${p.slug}/`, crumbs: ['blog'], post: p, title: [p.title.en, p.title.hi], desc: [p.excerpt.en, p.excerpt.hi],
+  pages.push({ key: 'post-' + p.slug, path: `blog/${p.slug}/`, crumbs: ['blog'], post: p, title: [p.title.en, p.title.hi], desc: [`${p.excerpt.en} Stories and updates from Hariom Ashram Kadwapani, Dehradun.`, `${p.excerpt.hi} हरिओम आश्रम कड़वापानी, देहरादून से कहानियाँ और समाचार।`],
     body: (L, u) => `<article class="container article"><time datetime="${p.date}">${L(fmtDate(p.date, 'en'), fmtDate(p.date, 'hi'))}</time>${img(p.img, L(p.title.en, p.title.hi), 560, 560, 'fetchpriority="high" loading="eager"')}${p.body.en.map((t, i) => `<p>${L(t, p.body.hi[i])}</p>`).join('')}<p><a class="btn btn-primary" href="${u('donate/')}">${L('Support our work', 'हमारे कार्य में सहयोग करें')}</a></p></article>` });
 }
 const byKey = Object.fromEntries(pages.map(p => [p.key, p]));
 
 // ---------- layout ----------
-const u = p => '/' + p;
-function render(page) {
-  reg = new Map();
-  const url = SITE_URL + '/' + page.path;
+let u = p => '/' + p;
+const LANGS = ['en', 'hi'];
+const prefix = lang => lang === 'hi' ? '/hi/' : '/';
+function render(page, lang = 'en') {
+  L = lang === 'hi' ? (en, hi) => hi : en => en;
+  u = p => prefix(lang) + p;
+  const hi = lang === 'hi', other = hi ? 'en' : 'hi';
+  const url = SITE_URL + prefix(lang) + page.path;
+  const isNotFound = page.key === 'notfound';
+  const altPath = prefix(other) + (isNotFound ? '' : page.path);
+  const alternates = isNotFound ? '' : LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE_URL + prefix(l) + page.path}">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE_URL}/${page.path}">`;
   const T = L(page.title[0], page.title[1]);
   const D = L(page.desc[0], page.desc[1]);
   const full = page.key === 'home' ? L(`${ORG.name.en} | ${page.title[0]}`, `${ORG.name.hi} | ${page.title[1]}`) : L(`${page.title[0]} | ${ORG.name.en}`, `${page.title[1]} | ${ORG.name.hi}`);
@@ -82,20 +88,25 @@ function render(page) {
   const dropdown = `<div class="dd"><a href="${u('campaigns/')}"${page.path.startsWith('campaigns/') ? ' aria-current="page"' : ''}>${campLabel} <span class="caret" aria-hidden="true">▾</span></a><button type="button" class="dd-toggle" aria-expanded="false" aria-label="${L('Show campaign menu', 'अभियान मेनू खोलें')}"><span aria-hidden="true">▾</span></button><div class="dd-menu">${campaigns.map(c => lnk(`campaigns/${c.slug}/`, L(c.title.en, c.title.hi))).join('')}</div></div>`;
   const nav = lnk('about-hariom-ashram/', L('About', 'हमारे बारे में')) + lnk('our-work/', L('Our Work', 'हमारा कार्य')) + dropdown + lnk('csr/', L('CSR', 'CSR')) + lnk('blog/', L('Blog', 'ब्लॉग')) + lnk('contact/', L('Contact', 'संपर्क'));
   const footNav = lnk('about-hariom-ashram/', L('About', 'हमारे बारे में')) + lnk('our-work/', L('Our Work', 'हमारा कार्य')) + lnk('campaigns/', campLabel) + lnk('csr/', L('CSR', 'CSR')) + lnk('blog/', L('Blog', 'ब्लॉग')) + lnk('transparency/', L('Transparency', 'पारदर्शिता')) + lnk('contact/', L('Contact', 'संपर्क'));
-  const crumbs = `<nav class="crumbs" aria-label="breadcrumb"><a href="${u('')}">${L('Home', 'होम')}</a> › ${(page.crumbs || []).map(k => `<a href="${u(byKey[k].path)}">${L(byKey[k].title[0], byKey[k].title[1])}</a> › `).join('')}<span>${T}</span></nav>`;
+  const crumbs = `<nav class="crumbs" aria-label="${L('Breadcrumb', 'ब्रेडक्रंब')}"><a href="${u('')}">${L('Home', 'होम')}</a> › ${(page.crumbs || []).map(k => `<a href="${u(byKey[k].path)}">${L(byKey[k].title[0], byKey[k].title[1])}</a> › `).join('')}<span aria-current="page">${T}</span></nav>`;
   const head = page.key === 'home' ? '' : `<header class="page-head"><div class="container">${crumbs}<h1>${T}</h1></div></header>`;
-  const ogImg = SITE_URL + `/assets/img/${page.post ? page.post.img : (page.og || 'cows-in-shed')}.webp`;
+  const ogName = page.post ? page.post.img : (page.og || 'cows-in-shed');
+  const ogImg = SITE_URL + `/assets/img/${ogName}.webp`;
+  const [ogW, ogH] = webpSize(`assets/img/${ogName}.webp`);
   const ld = [{ '@context': 'https://schema.org', '@type': 'NGO', '@id': SITE_URL + '/#org', name: ORG.name.en, alternateName: 'Hariom Ashram', url: SITE_URL + '/', logo: SITE_URL + '/assets/logo-large.webp', image: ogImg, foundingDate: '2006',
-    description: 'Gaushala, gurukul and environment work at Kadwapani, Karbari Grant, Dehradun, Uttarakhand.', sameAs: Object.values(ORG.social),
+    description: 'Gaushala, gurukul and environment work at Kadwapani, Karbari Grant, Dehradun, Uttarakhand.', sameAs: Object.values(ORG.social), areaServed: 'Uttarakhand, India', knowsLanguage: ['en', 'hi'],
     contactPoint: { '@type': 'ContactPoint', telephone: '+91-8193989452', contactType: 'customer support', availableLanguage: ['en', 'hi'] },
     address: { '@type': 'PostalAddress', streetAddress: 'Kadwapani, Karbari Grant', addressLocality: 'Dehradun', addressRegion: 'Uttarakhand', postalCode: '248171', addressCountry: 'IN' } },
-    { '@context': 'https://schema.org', '@type': 'WebSite', name: ORG.name.en, url: SITE_URL + '/', inLanguage: ['en', 'hi'], publisher: { '@id': SITE_URL + '/#org' } }];
-  if (page.key !== 'home' && page.key !== 'notfound') {
-    const trail = [['Home', SITE_URL + '/'], ...(page.crumbs || []).map(k => [byKey[k].title[0], SITE_URL + '/' + byKey[k].path]), [page.title[0], url]];
+    { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE_URL + '/#website', name: ORG.name.en, alternateName: [ORG.name.hi, 'Hariom Ashram'], url: SITE_URL + '/', inLanguage: ['en', 'hi'], publisher: { '@id': SITE_URL + '/#org' } },
+    { '@context': 'https://schema.org', '@type': 'WebPage', '@id': url, url, name: full, description: D, inLanguage: lang, isPartOf: { '@id': SITE_URL + '/#website' }, primaryImageOfPage: ogImg }];
+  if (page.key !== 'home' && !isNotFound) {
+    const i = hi ? 1 : 0;
+    const trail = [[L('Home', 'होम'), SITE_URL + prefix(lang)], ...(page.crumbs || []).map(k => [byKey[k].title[i], SITE_URL + prefix(lang) + byKey[k].path]), [page.title[i], url]];
     ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
   }
-  if (page.post) ld.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: page.post.title.en, description: page.desc[0], datePublished: page.post.date, dateModified: page.post.date, image: ogImg, mainEntityOfPage: url, author: { '@type': 'Organization', name: ORG.name.en }, publisher: { '@id': SITE_URL + '/#org' } });
+  if (page.post) ld.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: T, description: D, inLanguage: lang, datePublished: page.post.date, dateModified: page.post.date, image: ogImg, mainEntityOfPage: url, author: { '@type': 'Organization', name: ORG.name.en }, publisher: { '@id': SITE_URL + '/#org' } });
   const btnLabel = L('हिंदी', 'English');
+  const langSwitch = `<a class="lang-switch" href="${altPath}" hreflang="${other}" lang="${other}" data-lang-toggle="${other}">${btnLabel}</a>`;
   const footName = L(ORG.name.en, ORG.name.hi), footAddr = L(ORG.addr.en, ORG.addr.hi);
   const footer = `<footer class="site-footer"><div class="container foot-grid">
   <div><strong>${footName}</strong><p>${footAddr}</p><p>${taxShort(L)}</p></div>
@@ -104,23 +115,23 @@ function render(page) {
   <div class="container copy">© ${new Date().getFullYear()} ${footName}</div></footer>`;
   const skip = L('Skip to content', 'मुख्य सामग्री पर जाएँ'), menuLbl = L('Menu', 'मेनू'), donate = L('Donate', 'दान करें');
   const brandTitle = L('Hariom Ashram', 'हरिओम आश्रम');
-  const dict = JSON.stringify(Object.fromEntries(reg)).replace(/</g, '\\u003c');
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(full)}</title>
 <meta name="description" content="${esc(D)}">
-<link rel="canonical" href="${url}">
-<meta property="og:type" content="${page.post ? 'article' : 'website'}"><meta property="og:site_name" content="${esc(ORG.name.en)}"><meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(D)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${ogImg}"><meta property="og:image:alt" content="${esc(T)}"><meta property="og:locale" content="en_IN"><meta property="og:locale:alternate" content="hi_IN">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(full)}"><meta name="twitter:description" content="${esc(D)}"><meta name="twitter:image" content="${ogImg}">
+${isNotFound ? '' : `<link rel="canonical" href="${url}">`}${alternates}
+<meta property="og:type" content="${page.post ? 'article' : 'website'}"><meta property="og:site_name" content="${esc(ORG.name.en)}"><meta property="og:title" content="${esc(full)}"><meta property="og:description" content="${esc(D)}"><meta property="og:url" content="${url}"><meta property="og:image" content="${ogImg}"><meta property="og:image:type" content="image/webp"><meta property="og:image:width" content="${ogW}"><meta property="og:image:height" content="${ogH}"><meta property="og:image:alt" content="${esc(T)}"><meta property="og:locale" content="${hi ? 'hi_IN' : 'en_IN'}"><meta property="og:locale:alternate" content="${hi ? 'en_IN' : 'hi_IN'}">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="${esc(full)}"><meta name="twitter:description" content="${esc(D)}"><meta name="twitter:image" content="${ogImg}"><meta name="twitter:image:alt" content="${esc(T)}">
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="author" content="${esc(ORG.name.en)}"><meta name="geo.region" content="IN-UT"><meta name="geo.placename" content="Dehradun">
 <meta name="theme-color" content="#2E7D32">
 <link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" href="/assets/favicon-32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png"><link rel="manifest" href="/manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
-<script type="application/ld+json">${JSON.stringify(ld)}</script>
+${hi || isNotFound ? '' : `<script>try{if(localStorage.getItem('lang')==='hi')location.replace('${altPath}'+location.search+location.hash)}catch(e){}</script>`}
+<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>
 <body>
 <a class="skip" href="#main">${skip}</a>
@@ -130,13 +141,12 @@ function render(page) {
   <nav id="menu" class="menu">${nav}
     <a class="btn btn-primary menu-donate" href="${u('donate/')}">${icon('heart')} ${donate}</a></nav>
   <div class="nav-right">
-    <button type="button" class="lang-switch" data-lang-toggle>${btnLabel}</button>
+    ${langSwitch}
     <a class="btn btn-primary nav-donate" href="${u('donate/')}">${icon('heart')} ${donate}</a>
     <button class="menu-btn" aria-label="${menuLbl}" aria-expanded="false" aria-controls="menu">☰</button></div></div></header>
 <main id="main">${head}<div class="${page.key === 'home' ? '' : 'section'}">${body}</div></main>
 ${footer}
-<script type="application/json" id="hi-dict">${dict}</script>
-<script src="/js/main.js"></script>
+<script src="/js/main.js" defer></script>
 </body></html>`;
 }
 const taxShort = L => L('80G tax exempted · Reg. No AABTH0927L22LK01', '80G कर-मुक्त · पंजीकरण संख्या AABTH0927L22LK01');
@@ -151,14 +161,18 @@ fs.writeFileSync(OUT + '/css/style.css', fs.readFileSync('src/style.css', 'utf8'
 fs.writeFileSync(OUT + '/manifest.webmanifest', fs.readFileSync('src/manifest.webmanifest', 'utf8').replaceAll('"/', `"${BASE}/`));
 fs.writeFileSync(OUT + '/.nojekyll', '');
 const urls = [];
-for (const page of pages) {
-  const dir = path.join(OUT, page.path);
+for (const lang of LANGS) for (const page of pages) {
+  const dir = path.join(OUT, prefix(lang), page.path);
   fs.mkdirSync(dir, { recursive: true });
-  fs.writeFileSync(path.join(dir, 'index.html'), fix(render(page)));
-  urls.push(SITE_URL + '/' + page.path);
+  fs.writeFileSync(path.join(dir, 'index.html'), fix(render(page, lang)));
+  urls.push([lang, page]);
 }
-const today = new Date().toISOString().slice(0, 10);
-fs.writeFileSync(OUT + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.map(l => `<url><loc>${l}</loc><lastmod>${today}</lastmod></url>`).join('\n')}\n</urlset>\n`);
+// lastmod: the newest post date for blog pages, otherwise the date of the last git commit (stable between rebuilds)
+let siteDate = new Date().toISOString().slice(0, 10);
+try { siteDate = (await import('node:child_process')).execSync('git log -1 --format=%cs', { encoding: 'utf8' }).trim() || siteDate; } catch {}
+const lastmod = page => page.post ? page.post.date : siteDate;
+const alt = page => LANGS.map(l => `<xhtml:link rel="alternate" hreflang="${l}" href="${SITE_URL + prefix(l) + page.path}"/>`).join('') + `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}/${page.path}"/>`;
+fs.writeFileSync(OUT + '/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.map(([l, p]) => `<url><loc>${SITE_URL + prefix(l) + p.path}</loc><lastmod>${lastmod(p)}</lastmod>${alt(p)}</url>`).join('\n')}\n</urlset>\n`);
 fs.writeFileSync(OUT + '/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 fs.writeFileSync(OUT + '/404.html', fix(render({ key: 'notfound', path: '404.html', title: ['Page not found', 'पृष्ठ नहीं मिला'], desc: ['Page not found', 'पृष्ठ नहीं मिला'], body: L => `<div class="container"><p>${L('Sorry, that page does not exist.', 'क्षमा करें, यह पृष्ठ मौजूद नहीं है।')} <a href="/">${L('Go home', 'होम पर जाएँ')}</a></p></div>` })).replace('index,follow,max-image-preview:large', 'noindex'));
-console.log(`Built ${urls.length} pages into ${OUT}/`);
+console.log(`Built ${urls.length} pages (${pages.length} x ${LANGS.length} languages) into ${OUT}/`);
