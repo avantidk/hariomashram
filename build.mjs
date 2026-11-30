@@ -76,10 +76,10 @@ const pages = [
         data-text="${L('I donated ₹{amt} to Hariom Ashram Kadwapani (cows, gurukul and environment).\\nPayment ID: {id}\\nDate: {date}\\nYou can give too:', 'मैंने हरिओम आश्रम कड़वापानी (गौसेवा, गुरुकुल और पर्यावरण) को ₹{amt} दान किए।\\nभुगतान ID: {id}\\nदिनांक: {date}\\nआप भी दान कर सकते हैं:')}"
         data-copied="${L('Copied to clipboard', 'क्लिपबोर्ड पर कॉपी हो गया')}">
         <h3>${L('Share receipt', 'रसीद साझा करें')}</h3>
-        <button type="button" class="btn btn-primary" data-share="wa">${icon('whatsapp-f')} WhatsApp</button>
-        <button type="button" class="btn btn-ghost dark" data-share="mail">${icon('mail')} ${L('Email', 'ईमेल')}</button>
-        <button type="button" class="btn btn-ghost dark" data-share="print">${L('Print / Save PDF', 'प्रिंट / PDF सहेजें')}</button>
-        <button type="button" class="btn btn-ghost dark" data-share="more">${L('More…', 'अन्य…')}</button>
+        <button type="button" class="ty-ic wa" data-share="wa" aria-label="WhatsApp" title="WhatsApp">${icon('whatsapp-f')}</button>
+        <button type="button" class="ty-ic" data-share="mail" aria-label="${L('Email', 'ईमेल')}" title="${L('Email', 'ईमेल')}">${icon('mail')}</button>
+        <button type="button" class="ty-ic" data-share="print" aria-label="${L('Print', 'प्रिंट')}" title="${L('Print / Save PDF', 'प्रिंट / PDF सहेजें')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button>
+        <button type="button" class="ty-ic" data-share="more" aria-label="${L('Share', 'साझा करें')}" title="${L('More ways to share', 'साझा करने के अन्य तरीके')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></button>
         <p class="note" id="ty-share-msg" role="status"></p>
       </div>
     </aside>

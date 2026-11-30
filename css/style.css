@@ -211,6 +211,8 @@ main>div>section.impact{padding:0}
 @media print{.topbar,.site-header,.site-footer,.page-head,.ty-hero,.ty-msg,.ty-share,.pay-modal,.amt-modal,.skip{display:none!important}
 .ty-grid{display:block}.ty-receipt{box-shadow:none;border:1px solid #999;max-width:520px;margin:0 auto}}
 .ty-title::after{display:none}.ty-receipt dl{display:block}.ty-receipt dd{color:inherit}
+.ty-share h3{flex-basis:100%}.ty-ic{display:inline-flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;border:1.5px solid #2e7d32;background:#fff;color:#2e7d32;cursor:pointer;padding:0}
+.ty-ic svg{width:22px;height:22px}.ty-ic:hover,.ty-ic:focus-visible{background:#2e7d32;color:#fff}.ty-ic.wa{background:#25d366;border-color:#25d366;color:#fff}
 
 /* ===== Header v4 ===== */
 .site-header{transition:box-shadow .2s}

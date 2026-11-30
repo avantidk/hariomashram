@@ -72,7 +72,8 @@
         if (!ok) return openPay(amount);
         var rz = new window.Razorpay({
           key: o.key_id, order_id: o.order_id, amount: o.amount, currency: 'INR',
-          name: hi ? 'हरिओम आश्रम कड़वापानी' : 'Hariom Ashram Kadwapani',
+          name: 'Hariom Ashram Kadwapani | हरिओम आश्रम',
+          config: { display: { language: hi ? 'hi' : 'en' } },
           description: hi ? 'दान' : 'Donation',
           prefill: name ? { name: name } : undefined,
           theme: { color: '#b45309' },
