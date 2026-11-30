@@ -6,6 +6,7 @@ import { posts } from './src/posts.mjs';
 import { esc, img, icon, webpSize } from './src/helpers.mjs';
 import { taxNote, bankBox, workCards, cta } from './src/blocks.mjs';
 import contentPages from './src/content.mjs';
+import legalPages from './src/legal.mjs';
 import { campaigns, campaignPages } from './src/campaigns.mjs';
 
 const OUT = '.';
@@ -60,6 +61,7 @@ function postCards(L, u, list) {
 }
 
 pages.splice(0, 0, ...contentPages, ...campaignPages);
+pages.push(...legalPages);
 // blog posts become pages too
 for (const p of posts) {
   pages.push({ key: 'post-' + p.slug, path: `blog/${p.slug}/`, crumbs: ['blog'], post: p, title: [p.title.en, p.title.hi], desc: [`${p.excerpt.en} Stories and updates from Hariom Ashram Kadwapani, Dehradun.`, `${p.excerpt.hi} हरिओम आश्रम कड़वापानी, देहरादून से कहानियाँ और समाचार।`],
@@ -83,11 +85,28 @@ function render(page, lang = 'en') {
   const D = L(page.desc[0], page.desc[1]);
   const full = page.key === 'home' ? L(`${ORG.name.en} | ${page.title[0]}`, `${ORG.name.hi} | ${page.title[1]}`) : L(`${page.title[0]} | ${ORG.name.en}`, `${page.title[1]} | ${ORG.name.hi}`);
   const body = page.body(L, u);
-  const lnk = (p, t) => `<a href="${u(p)}"${page.path.startsWith(p) && p ? ' aria-current="page"' : ''}>${t}</a>`;
-  const campLabel = L('Campaign', 'अभियान');
-  const dropdown = `<div class="dd"><a href="${u('campaigns/')}"${page.path.startsWith('campaigns/') ? ' aria-current="page"' : ''}>${campLabel} <span class="caret" aria-hidden="true">▾</span></a><button type="button" class="dd-toggle" aria-expanded="false" aria-label="${L('Show campaign menu', 'अभियान मेनू खोलें')}"><span aria-hidden="true">▾</span></button><div class="dd-menu">${campaigns.map(c => lnk(`campaigns/${c.slug}/`, L(c.title.en, c.title.hi))).join('')}</div></div>`;
-  const nav = lnk('about-hariom-ashram/', L('About', 'हमारे बारे में')) + lnk('our-work/', L('Our Work', 'हमारा कार्य')) + dropdown + lnk('csr/', L('CSR', 'CSR')) + lnk('blog/', L('Blog', 'ब्लॉग')) + lnk('contact/', L('Contact', 'संपर्क'));
-  const footNav = lnk('about-hariom-ashram/', L('About', 'हमारे बारे में')) + lnk('our-work/', L('Our Work', 'हमारा कार्य')) + lnk('campaigns/', campLabel) + lnk('csr/', L('CSR', 'CSR')) + lnk('blog/', L('Blog', 'ब्लॉग')) + lnk('transparency/', L('Transparency', 'पारदर्शिता')) + lnk('contact/', L('Contact', 'संपर्क'));
+  const isCur = p => p && (page.path === p || page.path.startsWith(p));
+  const lnk = (p, t, cls = '') => `<a href="${u(p)}"${cls ? ` class="${cls}"` : ''}${isCur(p) ? ' aria-current="page"' : ''}>${t}</a>`;
+  // dropdown item: icon badge, title, one-line description
+  const ddItem = (p, ic, t, d) => `<a href="${u(p)}"${page.path === p ? ' aria-current="page"' : ''}><span class="dd-ic">${icon(ic)}</span><span class="dd-tx"><strong>${t}</strong><small>${d}</small></span></a>`;
+  const ddGroup = (p, label, menuLabel, active, items, allLabel) => `<div class="dd"><a class="nav-link" href="${u(p)}"${active ? ' aria-current="page"' : ''}>${label}<span class="caret" aria-hidden="true">${icon('chevron')}</span></a><button type="button" class="dd-toggle" aria-expanded="false" aria-label="${menuLabel}">${icon('chevron')}</button><div class="dd-menu">${items}<a class="dd-all" href="${u(p)}">${allLabel} ${icon('arrow')}</a></div></div>`;
+  const workItems = [
+    ['animal-rescue/', 'heart', L('Animal Rescue', 'पशु रक्षा'), L('Rescue and treatment of injured animals', 'घायल पशुओं का रेस्क्यू और उपचार')],
+    ['gaushalas-cow-shelters/', 'home', L('Gaushalas', 'गौशालाएँ'), L('Shelter, fodder and care for cows', 'गायों के लिए आश्रय, चारा और देखभाल')],
+    ['gurukul/', 'book', L('Gurukul', 'गुरुकुल'), L('Education and care for children', 'बच्चों की शिक्षा और देखभाल')],
+    ['environment/', 'tree', L('Environment', 'पर्यावरण'), L('Tree plantation and river clean-up', 'वृक्षारोपण और नदी स्वच्छता')]];
+  const campDesc = {
+    'cow-fodder-kit': ['Feed rescued cows for a day', 'रेस्क्यू की गई गायों को एक दिन का भोजन'],
+    'cow-medical-aid-kit': ['Treatment for injured cows', 'घायल गायों का उपचार'],
+    'meal-for-children': ['Meals for gurukul children and Gausevaks', 'गुरुकुल के बच्चों और गौसेवकों को भोजन'],
+    'celebrate-with-us': ['Mark a special day with seva', 'विशेष दिन को सेवा से मनाएँ'],
+    'token-support-for-gaushala': ['A small gift for daily care', 'दैनिक देखभाल के लिए छोटा सहयोग']};
+  const workDD = ddGroup('our-work/', L('Our Work', 'हमारा कार्य'), L('Show Our Work menu', 'हमारा कार्य मेनू खोलें'), page.key === 'work' || (page.crumbs || []).includes('work'),
+    workItems.map(w => ddItem(...w)).join(''), L('All our work', 'हमारे सभी कार्य'));
+  const campDD = ddGroup('campaigns/', L('Campaigns', 'अभियान'), L('Show campaign menu', 'अभियान मेनू खोलें'), page.path.startsWith('campaigns/'),
+    campaigns.map(c => ddItem(`campaigns/${c.slug}/`, c.icon, L(c.title.en, c.title.hi), campDesc[c.slug] ? L(...campDesc[c.slug]) : '')).join(''), L('View all campaigns', 'सभी अभियान देखें'));
+  const nav = lnk('about-hariom-ashram/', L('About', 'हमारे बारे में'), 'nav-link') + workDD + campDD + lnk('csr/', L('CSR', 'CSR'), 'nav-link') + lnk('blog/', L('Blog', 'ब्लॉग'), 'nav-link') + lnk('contact/', L('Contact', 'संपर्क'), 'nav-link');
+  const fcol = (title, links) => `<nav class="foot-col" aria-label="${title}"><h2 class="foot-h">${title}</h2><ul>${links.map(([p, t]) => `<li>${lnk(p, t)}</li>`).join('')}</ul></nav>`;
   const crumbs = `<nav class="crumbs" aria-label="${L('Breadcrumb', 'ब्रेडक्रंब')}"><a href="${u('')}">${L('Home', 'होम')}</a> › ${(page.crumbs || []).map(k => `<a href="${u(byKey[k].path)}">${L(byKey[k].title[0], byKey[k].title[1])}</a> › `).join('')}<span aria-current="page">${T}</span></nav>`;
   const head = page.key === 'home' ? '' : `<header class="page-head"><div class="container">${crumbs}<h1>${T}</h1></div></header>`;
   const ogName = page.post ? page.post.img : (page.og || 'cows-in-shed');
@@ -104,15 +123,24 @@ function render(page, lang = 'en') {
     const trail = [[L('Home', 'होम'), SITE_URL + prefix(lang)], ...(page.crumbs || []).map(k => [byKey[k].title[i], SITE_URL + prefix(lang) + byKey[k].path]), [page.title[i], url]];
     ld.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: trail.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
   }
+  if (page.ld) ld.push(...page.ld(L));
   if (page.post) ld.push({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: T, description: D, inLanguage: lang, datePublished: page.post.date, dateModified: page.post.date, image: ogImg, mainEntityOfPage: url, author: { '@type': 'Organization', name: ORG.name.en }, publisher: { '@id': SITE_URL + '/#org' } });
   const btnLabel = L('हिंदी', 'English');
   const langSwitch = `<a class="lang-switch" href="${altPath}" hreflang="${other}" lang="${other}" data-lang-toggle="${other}">${btnLabel}</a>`;
   const footName = L(ORG.name.en, ORG.name.hi), footAddr = L(ORG.addr.en, ORG.addr.hi);
-  const footer = `<footer class="site-footer"><div class="container foot-grid">
-  <div><strong>${footName}</strong><p>${footAddr}</p><p>${taxShort(L)}</p></div>
-  <div><strong>${L('Explore', 'अन्वेषण')}</strong><p class="flinks">${footNav}<a href="${u('donate/')}">${L('Donate', 'दान करें')}</a></p></div>
-  <div><strong>${L('Follow us', 'हमसे जुड़ें')}</strong><p class="social">${socialLinks()}</p></div></div>
-  <div class="container copy">© ${new Date().getFullYear()} ${footName}</div></footer>`;
+  const footer = `<footer class="site-footer">
+  <div class="container foot-grid">
+    <div class="foot-brand"><a class="foot-logo" href="${u('')}"><span class="foot-logo-img"><img src="/assets/logo.webp" alt="" width="${LOGO_W}" height="64" loading="lazy" decoding="async"></span><span><strong>${footName}</strong><small>गौशाला । गुरुकुल । पर्यावरण</small></span></a>
+      <p>${L('A not-for-profit ashram serving cows, children and the environment near Dehradun since 2006.', '2006 से देहरादून के पास गौमाता, बच्चों और पर्यावरण की सेवा करने वाला एक गैर-लाभकारी आश्रम।')}</p>
+      <ul class="foot-contact"><li>${icon('pin')}<span>${footAddr}</span></li><li>${icon('whatsapp-f')}<a href="${ORG.whatsapp}" target="_blank" rel="noopener">${ORG.whatsappDisplay}</a></li><li>${icon('shield')}<span>${taxShort(L)}</span></li></ul>
+      <p class="social">${socialLinks()}</p></div>
+    ${fcol(L('Our Work', 'हमारा कार्य'), [['animal-rescue/', L('Animal Rescue', 'पशु रक्षा')], ['gaushalas-cow-shelters/', L('Gaushalas', 'गौशालाएँ')], ['gurukul/', L('Gurukul', 'गुरुकुल')], ['environment/', L('Environment', 'पर्यावरण')], ['our-work/', L('All our work', 'हमारे सभी कार्य')]])}
+    ${fcol(L('Get Involved', 'जुड़ें'), [['donate/', L('Donate', 'दान करें')], ['campaigns/', L('Campaigns', 'अभियान')], ['csr/', L('CSR Partnership', 'CSR साझेदारी')], ['contact/', L('Visit or Volunteer', 'आश्रम आएँ या स्वयंसेवा करें')], ['faq/', L('FAQ', 'सामान्य प्रश्न')]])}
+    ${fcol(L('Organisation', 'संस्था'), [['about-hariom-ashram/', L('About Us', 'हमारे बारे में')], ['transparency/', L('Transparency', 'पारदर्शिता')], ['blog/', L('Blog', 'ब्लॉग')], ['contact/', L('Contact Us', 'संपर्क करें')]])}
+  </div>
+  <div class="foot-bottom"><div class="container"><p>© ${new Date().getFullYear()} ${footName}. ${L('All rights reserved.', 'सर्वाधिकार सुरक्षित।')}</p>
+    <nav class="legal-links" aria-label="${L('Legal', 'कानूनी')}">${lnk('privacy-policy/', L('Privacy Policy', 'गोपनीयता नीति'))}${lnk('terms-and-conditions/', L('Terms & Conditions', 'नियम एवं शर्तें'))}${lnk('refund-policy/', L('Refund Policy', 'धनवापसी नीति'))}</nav></div></div>
+</footer>`;
   const skip = L('Skip to content', 'मुख्य सामग्री पर जाएँ'), menuLbl = L('Menu', 'मेनू'), donate = L('Donate', 'दान करें');
   const brandTitle = L('Hariom Ashram', 'हरिओम आश्रम');
   return `<!doctype html>
@@ -138,12 +166,12 @@ ${hi || isNotFound ? '' : `<script>try{if(localStorage.getItem('lang')==='hi')lo
 <div class="topbar"><div class="container">${icon('shield')} <span>${L('All donations are tax exempted under section 80G(5)(iii) of Income Tax Act', 'सभी दान आयकर अधिनियम की धारा 80G(5)(iii) के अंतर्गत कर-मुक्त हैं')}</span></div></div>
 <header class="site-header"><div class="container nav">
   <a class="brand" href="${u('')}"><img src="/assets/logo.webp" alt="" width="${LOGO_W}" height="64"><span><strong>${brandTitle}</strong><small>गौशाला । गुरुकुल । पर्यावरण</small></span></a>
-  <nav id="menu" class="menu">${nav}
+  <nav id="menu" class="menu" aria-label="${L('Main', 'मुख्य')}">${nav}
     <a class="btn btn-primary menu-donate" href="${u('donate/')}">${icon('heart')} ${donate}</a></nav>
   <div class="nav-right">
     ${langSwitch}
     <a class="btn btn-primary nav-donate" href="${u('donate/')}">${icon('heart')} ${donate}</a>
-    <button class="menu-btn" aria-label="${menuLbl}" aria-expanded="false" aria-controls="menu">☰</button></div></div></header>
+    <button type="button" class="menu-btn" aria-label="${menuLbl}" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button></div></div></header>
 <main id="main">${head}<div class="${page.key === 'home' ? '' : 'section'}">${body}</div></main>
 ${footer}
 <script src="/js/main.js" defer></script>

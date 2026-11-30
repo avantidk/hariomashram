@@ -6,7 +6,18 @@
   });
 
   var btn = $('.menu-btn'), menu = $('#menu');
-  if (btn) btn.addEventListener('click', function () { btn.setAttribute('aria-expanded', menu.classList.toggle('open')); });
+  function setMenu(open) { menu.classList.toggle('open', open); btn.setAttribute('aria-expanded', open); }
+  if (btn) {
+    btn.addEventListener('click', function () { setMenu(!menu.classList.contains('open')); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && menu.classList.contains('open')) { setMenu(false); btn.focus(); } });
+    document.addEventListener('click', function (e) { if (menu.classList.contains('open') && !menu.contains(e.target) && !btn.contains(e.target)) setMenu(false); });
+  }
+  // Header shadow once the page is scrolled
+  var header = $('.site-header');
+  if (header) {
+    var onScroll = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  }
 
   // Mobile submenu: collapsed by default, tap the arrow to expand
   $$('.dd-toggle').forEach(function (t) {
