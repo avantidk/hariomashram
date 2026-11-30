@@ -59,14 +59,14 @@
     var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js';
     s.onload = function () { cb(true); }; s.onerror = function () { cb(false); }; document.head.appendChild(s);
   }
-  function checkout(amount, purpose) {
+  function checkout(amount, purpose, name) {
     var url = modal && modal.dataset.sbUrl, key = modal && modal.dataset.sbKey;
     if (!url || !key) return openPay(amount);
     var hi = document.documentElement.lang === 'hi';
     fetch(url + '/functions/v1/create-order', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key },
-      body: JSON.stringify({ amount: amount, purpose: purpose })
+      body: JSON.stringify({ amount: amount, purpose: purpose, name: name })
     }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) {
       loadCheckout(function (ok) {
         if (!ok) return openPay(amount);
@@ -74,6 +74,7 @@
           key: o.key_id, order_id: o.order_id, amount: o.amount, currency: 'INR',
           name: hi ? 'हरिओम आश्रम कड़वापानी' : 'Hariom Ashram Kadwapani',
           description: hi ? 'दान' : 'Donation',
+          prefill: name ? { name: name } : undefined,
           theme: { color: '#b45309' },
           handler: function () {
             var m = $('#donate-msg');
@@ -85,7 +86,7 @@
       });
     }).catch(function () { openPay(amount); });
   }
-  window.HariomDonate = { start: function (d) { if (d && d.amount) checkout(d.amount, d.purpose); else openPay(); } };
+  window.HariomDonate = { start: function (d) { if (d && d.amount) checkout(d.amount, d.purpose); else askAmount(); } };
   if (modal) {
     modal.addEventListener('click', function (e) { if (e.target === modal || e.target.closest('[data-pay-close]')) closePay(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !modal.hidden) closePay(); });
@@ -101,15 +102,38 @@
       checkout(amount, b.dataset.purpose);
     });
   });
+  // Header "Donate": small pop-up to enter the amount (and optional name), then Razorpay Checkout
+  function askAmount() {
+    var hi = document.documentElement.lang === 'hi', d = $('#amt-modal');
+    if (!d) {
+      d = document.createElement('div'); d.id = 'amt-modal'; d.className = 'amt-modal';
+      d.innerHTML = '<div class="amt-box" role="dialog" aria-modal="true"><button type="button" class="amt-x" aria-label="Close">&times;</button>' +
+        '<h3>' + (hi ? 'दान करें' : 'Make a donation') + '</h3>' +
+        '<div class="amt-chips">' + [101, 501, 1100, 2100, 5100].map(function (v) { return '<button type="button" data-v="' + v + '">₹' + v.toLocaleString('en-IN') + '</button>'; }).join('') + '</div>' +
+        '<label>' + (hi ? 'राशि (₹)' : 'Amount (₹)') + '<input id="am-amt" type="number" min="1" inputmode="numeric"></label>' +
+        '<label>' + (hi ? 'आपका नाम (वैकल्पिक)' : 'Your name (optional)') + '<input id="am-name" type="text" maxlength="80" autocomplete="name"></label>' +
+        '<p class="amt-err" role="status"></p>' +
+        '<button type="button" class="btn btn-primary block amt-go">' + (hi ? 'आगे बढ़ें' : 'Proceed to pay') + '</button></div>';
+      document.body.appendChild(d);
+      var close = function () { d.hidden = true; };
+      d.addEventListener('click', function (e) {
+        if (e.target === d || e.target.closest('.amt-x')) return close();
+        var c = e.target.closest('[data-v]'); if (c) { $('#am-amt').value = c.dataset.v; return; }
+        if (e.target.closest('.amt-go')) {
+          var a = Number($('#am-amt').value);
+          if (!a || a < 1) { d.querySelector('.amt-err').textContent = hi ? 'कृपया सही राशि दर्ज करें।' : 'Please enter a valid amount.'; return; }
+          close(); checkout(a, 'general', $('#am-name').value.trim());
+        }
+      });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d.hidden) close(); });
+    }
+    d.hidden = false; d.querySelector('.amt-err').textContent = ''; $('#am-amt').focus();
+  }
   // Every "Donate" link (header, menu, footer, banners) opens the same pop-up; the link still works without JavaScript
   $$('a[href$="/donate/"]').forEach(function (a) {
     a.addEventListener('click', function (e) {
       if (e.ctrlKey || e.metaKey || e.shiftKey || e.button === 1) return;
-      var inp = $('#custom-amount'), amt = inp ? Number(inp.value) : 0, cb = $('[data-donate][data-custom]');
-      if (!inp) return; // no amount picker on this page: go to the Donate page to choose one
-      e.preventDefault(); if (menu && menu.classList.contains('open')) setMenu(false);
-      if (amt >= 1) checkout(amt, cb && cb.dataset.purpose);
-      else { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); inp.focus(); }
+      e.preventDefault(); if (menu && menu.classList.contains('open')) setMenu(false); askAmount();
     });
   });
 
