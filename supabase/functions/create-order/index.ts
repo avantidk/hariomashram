@@ -22,7 +22,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({ amount: rupees * 100, currency: 'INR', notes: { purpose: String(purpose || 'general').slice(0, 40) } }),
     });
     const order = await r.json();
-    if (!r.ok) return json({ error: 'Could not create order' }, 502);
+    if (!r.ok) { console.error('Razorpay order failed', r.status, JSON.stringify(order)); return json({ error: 'Could not create order' }, 502); }
 
     const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
     await db.from('donations').insert({ order_id: order.id, amount_paise: order.amount, purpose: String(purpose || 'general').slice(0, 40) });
