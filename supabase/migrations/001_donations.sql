@@ -23,3 +23,10 @@ create table if not exists public.contact_messages (
 );
 alter table public.contact_messages enable row level security;
 create policy "anyone can send a message" on public.contact_messages for insert to anon with check (true);
+
+-- Table privileges (new Supabase projects do not auto-grant these)
+grant usage on schema public to service_role, anon;
+grant all on public.donations to service_role;
+grant all on public.contact_messages to service_role;
+grant insert on public.contact_messages to anon;
+grant usage, select on all sequences in schema public to service_role, anon;
