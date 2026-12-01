@@ -92,3 +92,7 @@ main>div>section.impact{padding:0}
 .pay-busy{position:fixed;inset:0;z-index:1100;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center}
 .pay-busy[hidden]{display:none}.pay-busy>div{background:#fff;border-radius:14px;padding:18px 26px;font-weight:600;display:flex;align-items:center;gap:12px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
 .pay-spin{width:20px;height:20px;border:3px solid #ddd;border-top-color:#e8710a;border-radius:50%;animation:payspin .8s linear infinite}@keyframes payspin{to{transform:rotate(360deg)}}
+.ty-alert{background:#fdecea;border:2px solid #c62828;border-radius:14px;padding:16px 20px;margin-bottom:22px;color:#7f1d1d}
+.ty-alert strong{display:block;font-size:19px;color:#b71c1c;margin-bottom:4px}.ty-alert p{margin:0;line-height:1.6}
+.ty-dl{width:100%;justify-content:center;gap:8px;font-size:17px;padding:14px}.ty-ok{color:#1b5e20;font-weight:700}
+@media print{.ty-alert{display:none!important}}

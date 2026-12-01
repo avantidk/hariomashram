@@ -38,9 +38,13 @@ const pages = [
   desc: ['News, stories and updates from Hariom Ashram Kadwapani: cow care, gurukul and environment.', 'हरिओम आश्रम कड़वापानी की खबरें, कहानियाँ और अपडेट: गौसेवा, गुरुकुल और पर्यावरण।'],
   body: (L, u) => `<div class="container"><div class="cards">${postCards(L, u, posts)}</div></div>` },
 
-{ key: 'thank-you', path: 'thank-you/', noindex: true, title: ['Thank You', 'धन्यवाद'],
+{ key: 'thank-you', path: 'thank-you/', noindex: true, gate: true, title: ['Thank You', 'धन्यवाद'],
   desc: ['Thank you for your donation to Hariom Ashram Kadwapani.', 'हरिओम आश्रम कड़वापानी को दान देने के लिए धन्यवाद।'],
   body: (L, u) => `<div class="container ty" id="ty" data-lang="${L('en', 'hi')}" data-loc="${L('en-IN', 'hi-IN')}" data-home="${u('')}">
+  <div class="ty-alert" role="alert">
+    <strong>${L('Important: save your receipt now', 'ज़रूरी: अभी अपनी रसीद सहेजें')}</strong>
+    <p>${L('This page is shown only once, right after your payment. Once you close it or leave, you cannot open it again. Please download or share your receipt before you go.', 'यह पृष्ठ भुगतान के तुरंत बाद केवल एक बार दिखता है। इसे बंद करने या छोड़ने के बाद आप इसे दोबारा नहीं खोल सकेंगे। जाने से पहले कृपया अपनी रसीद डाउनलोड या साझा कर लें।')}</p>
+  </div>
   <section class="ty-hero">
     <span class="ty-check" aria-hidden="true">${icon('heart')}</span>
     <h2 class="ty-title">${L('Thank you', 'धन्यवाद')}<span id="ty-name"></span>!</h2>
@@ -54,7 +58,7 @@ const pages = [
       <h3>${L('What happens next', 'आगे क्या होगा')}</h3>
       <ul class="ty-list">
         <li>${L('Razorpay will send a payment confirmation to your phone or email shortly.', 'Razorpay शीघ्र ही आपके फोन या ईमेल पर भुगतान की पुष्टि भेजेगा।')}</li>
-        <li>${L('Keep the receipt on this page for your records, or share it using the buttons.', 'इस पृष्ठ की रसीद अपने रिकॉर्ड के लिए रखें, या बटनों से साझा करें।')}</li>
+        <li>${L('Download or share your receipt now. This page cannot be reopened later.', 'अपनी रसीद अभी डाउनलोड या साझा करें। यह पृष्ठ बाद में दोबारा नहीं खुलेगा।')}</li>
         <li>${L('Any question? WhatsApp us on', 'कोई प्रश्न? हमें WhatsApp करें:')} <a href="${ORG.whatsapp}" target="_blank" rel="noopener">${ORG.whatsappDisplay}</a>.</li>
       </ul>
       <p class="ty-quote">${L('Gau seva is the highest seva. May your kindness return to you many times over.', 'गौसेवा सर्वश्रेष्ठ सेवा है। आपकी यह दया आपके जीवन में कई गुना होकर लौटे।')}</p>
@@ -74,8 +78,9 @@ const pages = [
       </article>
       <div class="ty-share" id="ty-share" hidden data-subject="${L('My donation to Hariom Ashram Kadwapani', 'हरिओम आश्रम कड़वापानी को मेरा दान')}"
         data-text="${L('I donated ₹{amt} to Hariom Ashram Kadwapani (cows, gurukul and environment).\\nPayment ID: {id}\\nDate: {date}\\nYou can give too:', 'मैंने हरिओम आश्रम कड़वापानी (गौसेवा, गुरुकुल और पर्यावरण) को ₹{amt} दान किए।\\nभुगतान ID: {id}\\nदिनांक: {date}\\nआप भी दान कर सकते हैं:')}"
-        data-copied="${L('Copied to clipboard', 'क्लिपबोर्ड पर कॉपी हो गया')}">
-        <h3>${L('Share receipt', 'रसीद साझा करें')}</h3>
+        data-copied="${L('Copied to clipboard', 'क्लिपबोर्ड पर कॉपी हो गया')}" data-saved="${L('Done. Your receipt is saved. Thank you!', 'हो गया। आपकी रसीद सहेज ली गई है। धन्यवाद!')}" data-leave="${L('You have not saved your receipt yet. It cannot be opened again.', 'आपने अभी रसीद नहीं सहेजी है। यह दोबारा नहीं खुल सकेगी।')}">
+        <button type="button" class="btn btn-primary ty-dl" data-share="download"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg> ${L('Download receipt', 'रसीद डाउनलोड करें')}</button>
+        <h3>${L('Or share it', 'या साझा करें')}</h3>
         <button type="button" class="ty-ic wa" data-share="wa" aria-label="WhatsApp" title="WhatsApp">${icon('whatsapp-f')}</button>
         <button type="button" class="ty-ic" data-share="mail" aria-label="${L('Email', 'ईमेल')}" title="${L('Email', 'ईमेल')}">${icon('mail')}</button>
         <button type="button" class="ty-ic" data-share="print" aria-label="${L('Print', 'प्रिंट')}" title="${L('Print / Save PDF', 'प्रिंट / PDF सहेजें')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="7"/></svg></button>
@@ -206,6 +211,7 @@ ${isNotFound ? '' : `<link rel="canonical" href="${url}">`}${alternates}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/css/style.css">
+${page.gate ? `<script>try{if(!sessionStorage.getItem('hariomReceipt'))location.replace('${u('donate/')}')}catch(e){location.replace('${u('donate/')}')}</script>` : ''}
 ${hi || isNotFound ? '' : `<script>try{if(localStorage.getItem('lang')==='hi')location.replace('${altPath}'+location.search+location.hash)}catch(e){}</script>`}
 <script type="application/ld+json">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>
 </head>

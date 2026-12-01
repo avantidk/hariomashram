@@ -110,8 +110,8 @@
         theme: { color: '#b45309' },
         modal: { ondismiss: function () { busy(false); } },
         handler: function (resp) {
-          var q = '?a=' + encodeURIComponent(o.amount / 100) + '&p=' + encodeURIComponent(resp && resp.razorpay_payment_id || '') + (name ? '&n=' + encodeURIComponent(name) : '');
-          location.href = (hi ? '/hi' : '') + '/thank-you/' + q;
+          try { sessionStorage.setItem('hariomReceipt', JSON.stringify({ a: o.amount / 100, p: resp && resp.razorpay_payment_id || '', n: name || '', t: Date.now() })); } catch (e) {}
+          location.href = (hi ? '/hi' : '') + '/thank-you/';
         }
       });
       rz.open(); setTimeout(function () { busy(false); }, 600);
@@ -168,31 +168,63 @@
     });
   });
 
-  // ---- Thank-you page: fills the receipt from the URL and wires the share buttons ----
+  // ---- Thank-you page: only for a completed payment in this tab (data saved by the payment handler); shows the receipt ----
   var ty = $('#ty');
   if (ty) {
-    var P = new URLSearchParams(location.search), amt = Number(P.get('a')), pid = P.get('p') || '', nm = (P.get('n') || '').slice(0, 80);
-    var loc = ty.dataset.loc, lead = $('#ty-lead');
-    var amtTxt = amt > 0 ? amt.toLocaleString('en-IN') : '';
-    lead.textContent = amt > 0 ? lead.dataset.with.replace('{amt}', amtTxt) : lead.dataset.without;
+    var R = null;
+    try { R = JSON.parse(sessionStorage.getItem('hariomReceipt') || 'null'); } catch (e) {}
+    if (!R || !(Number(R.a) > 0) || !R.p) { location.replace((ty.dataset.lang === 'hi' ? '/hi' : '') + '/donate/'); return; }
+    var amt = Number(R.a), pid = String(R.p), nm = String(R.n || '').slice(0, 80), loc = ty.dataset.loc, lead = $('#ty-lead');
+    var amtTxt = amt.toLocaleString('en-IN');
+    lead.textContent = lead.dataset.with.replace('{amt}', amtTxt);
     if (nm) $('#ty-name').textContent = ', ' + nm;
-    if (amt > 0 && pid) {
-      var dt = new Date().toLocaleString(loc, { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' });
-      $('#r-amt').textContent = '₹' + amtTxt; $('#r-date').textContent = dt; $('#r-id').textContent = pid;
-      if (nm) $('#r-name').textContent = nm; else $('#r-name-row').hidden = true;
-      $('#ty-receipt').hidden = false; $('#ty-share').hidden = false;
-      var sh = $('#ty-share'), site = location.origin + (ty.dataset.lang === 'hi' ? '/hi' : '') + '/donate/';
-      var text = sh.dataset.text.replace(/\\n/g, '\n').replace('{amt}', amtTxt).replace('{id}', pid).replace('{date}', dt) + '\n' + site;
-      var msg = $('#ty-share-msg');
-      sh.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-share]'); if (!b) return; var k = b.dataset.share;
-        if (k === 'wa') window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
-        else if (k === 'mail') location.href = 'mailto:?subject=' + encodeURIComponent(sh.dataset.subject) + '&body=' + encodeURIComponent(text);
-        else if (k === 'print') window.print();
-        else if (navigator.share) navigator.share({ title: sh.dataset.subject, text: text }).catch(function () {});
-        else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { msg.textContent = sh.dataset.copied; });
-      });
+    var dd = new Date(R.t || Date.now()), dt = dd.toLocaleDateString(loc, { day: 'numeric', month: 'long', year: 'numeric' }) + ', ' + dd.toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' });
+    $('#r-amt').textContent = '₹' + amtTxt; $('#r-date').textContent = dt; $('#r-id').textContent = pid;
+    if (nm) $('#r-name').textContent = nm; else $('#r-name-row').hidden = true;
+    $('#ty-receipt').hidden = false; $('#ty-share').hidden = false;
+    var sh = $('#ty-share'), site = location.origin + (ty.dataset.lang === 'hi' ? '/hi' : '') + '/donate/', msg = $('#ty-share-msg'), saved = false;
+    var text = sh.dataset.text.replace(/\\n/g, '\n').replace('{amt}', amtTxt).replace('{id}', pid).replace('{date}', dt) + '\n' + site;
+    window.addEventListener('beforeunload', function (e) { if (!saved) { e.preventDefault(); e.returnValue = sh.dataset.leave; return sh.dataset.leave; } });
+    var markSaved = function () { saved = true; msg.textContent = sh.dataset.saved; msg.className = 'note ty-ok'; };
+    // The receipt drawn as an image (works in English and Hindi), for Download and for sharing as a picture
+    function receiptBlob(cb) {
+      var rc = $('#ty-receipt'), W = 900, pad = 56, rows = [].slice.call(rc.querySelectorAll('dl > div')).filter(function (r) { return !r.hidden; });
+      var H = 330 + rows.length * 86 + 150, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+      var draw = function (logo) {
+        x.fillStyle = '#fff'; x.fillRect(0, 0, W, H); x.fillStyle = '#2e7d32'; x.fillRect(0, 0, W, 150);
+        var tx = pad; if (logo) { x.drawImage(logo, pad, 40, 66, 70); tx = pad + 86; }
+        x.fillStyle = '#fff'; x.textBaseline = 'alphabetic'; x.font = '700 34px "Noto Sans","Noto Sans Devanagari",sans-serif';
+        x.fillText(rc.querySelector('header strong').textContent, tx, 82);
+        x.font = '400 20px "Noto Sans","Noto Sans Devanagari",sans-serif'; x.fillText(rc.querySelector('.ty-badge').textContent, tx, 116);
+        var y = 215; x.fillStyle = '#555'; x.font = '400 20px "Noto Sans","Noto Sans Devanagari",sans-serif'; x.fillText(rc.querySelector('header small').textContent.slice(0, 78), pad, y);
+        y += 40; rows.forEach(function (r) {
+          x.strokeStyle = '#e6e1d6'; x.beginPath(); x.moveTo(pad, y); x.lineTo(W - pad, y); x.stroke();
+          x.fillStyle = '#666'; x.textAlign = 'left'; x.font = '500 24px "Noto Sans","Noto Sans Devanagari",sans-serif'; x.fillText(r.querySelector('dt').textContent, pad, y + 52);
+          x.fillStyle = '#1b1b1b'; x.textAlign = 'right'; x.font = '700 26px "Noto Sans","Noto Sans Devanagari",sans-serif'; x.fillText(r.querySelector('dd').textContent, W - pad, y + 52); x.textAlign = 'left'; y += 86;
+        });
+        x.fillStyle = '#2e7d32'; x.font = '600 26px "Noto Sans","Noto Sans Devanagari",sans-serif'; x.fillText($('.ty-title').textContent.replace(/\s+/g, ' ').trim(), pad, y + 70);
+        x.fillStyle = '#666'; x.font = '400 20px "Noto Sans","Noto Sans Devanagari",sans-serif'; x.fillText(rc.querySelector('footer').textContent, pad, y + 112);
+        c.toBlob(cb, 'image/png');
+      };
+      var go = function (l) { (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { draw(l); }); };
+      var im = new Image(); im.onload = function () { go(im); }; im.onerror = function () { go(null); }; im.src = '/assets/logo.webp';
     }
+    sh.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-share]'); if (!b) return; var k = b.dataset.share;
+      if (k === 'download') receiptBlob(function (bl) {
+        var a = document.createElement('a'); a.href = URL.createObjectURL(bl); a.download = 'Hariom-Ashram-Receipt-' + pid + '.png';
+        document.body.appendChild(a); a.click(); a.remove(); markSaved();
+      });
+      else if (k === 'wa') { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener'); markSaved(); }
+      else if (k === 'mail') { location.href = 'mailto:?subject=' + encodeURIComponent(sh.dataset.subject) + '&body=' + encodeURIComponent(text); markSaved(); }
+      else if (k === 'print') { window.print(); markSaved(); }
+      else if (navigator.share) receiptBlob(function (bl) {
+        var file = new File([bl], 'Hariom-Ashram-Receipt.png', { type: 'image/png' }), d = { title: sh.dataset.subject, text: text };
+        if (navigator.canShare && navigator.canShare({ files: [file] })) d.files = [file];
+        navigator.share(d).then(markSaved).catch(function () {});
+      });
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { msg.textContent = sh.dataset.copied; markSaved(); });
+    });
   }
 
   // Contact form: opens the visitor's email app with the message addressed to the ashram
