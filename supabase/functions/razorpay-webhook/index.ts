@@ -18,8 +18,16 @@ Deno.serve(async (req) => {
   if (!status) return new Response('ignored');
 
   const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  // never downgrade a paid donation
-  await db.from('donations').update({ status, payment_id: p.id, email: p.email, contact: p.contact, method: p.method })
-    .eq('order_id', p.order_id).neq('status', 'paid');
+  const info = { payment_id: p.id, email: p.email, contact: p.contact, method: p.method };
+  const { data: ex } = await db.from('donations').select('status').eq('order_id', p.order_id).maybeSingle();
+  if (!ex) {
+    // The row was never saved (e.g. cleaned up or a slow write): create it from the payment itself, so no payment is ever lost
+    const { error } = await db.from('donations').insert({ order_id: p.order_id, status, amount_inr: Number(p.amount) / 100,
+      purpose: String(p.notes?.purpose || 'general').slice(0, 40), donor_name: p.notes?.name || null, ...info });
+    if (error) { console.error('webhook insert failed', JSON.stringify(error)); return new Response('db error', { status: 500 }); }
+  } else if (ex.status !== 'paid') { // never downgrade a paid donation
+    const { error } = await db.from('donations').update({ status, ...info }).eq('order_id', p.order_id);
+    if (error) { console.error('webhook update failed', JSON.stringify(error)); return new Response('db error', { status: 500 }); }
+  }
   return new Response('ok');
 });

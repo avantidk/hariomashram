@@ -54,37 +54,68 @@
   }
   // With a chosen amount: open Razorpay Checkout directly (order created by a Supabase Edge Function).
   // Without an amount, or if anything fails: fall back to the Razorpay.me pop-up above.
+  var ckCbs = null;
   function loadCheckout(cb) {
     if (window.Razorpay) return cb(true);
+    if (ckCbs) return ckCbs.push(cb);
+    ckCbs = [cb];
     var s = document.createElement('script'); s.src = 'https://checkout.razorpay.com/v1/checkout.js';
-    s.onload = function () { cb(true); }; s.onerror = function () { cb(false); }; document.head.appendChild(s);
+    var done = function (ok) { var l = ckCbs; ckCbs = null; l.forEach(function (f) { f(ok); }); };
+    s.onload = function () { done(true); }; s.onerror = function () { done(false); }; document.head.appendChild(s);
+  }
+  function sbPost(path, body, signal) {
+    var k = modal.dataset.sbKey;
+    return fetch(modal.dataset.sbUrl + '/functions/v1/' + path, { method: 'POST', signal: signal, headers: { 'Content-Type': 'application/json', apikey: k, Authorization: 'Bearer ' + k }, body: JSON.stringify(body) });
+  }
+  // Warm-up: download Razorpay's script and wake the order function before the visitor finishes clicking
+  var warmed = false;
+  function warm() {
+    if (warmed || !modal || !modal.dataset.sbUrl) return; warmed = true;
+    ['https://checkout.razorpay.com', modal.dataset.sbUrl].forEach(function (h) { var l = document.createElement('link'); l.rel = 'preconnect'; l.href = h; l.crossOrigin = ''; document.head.appendChild(l); });
+    loadCheckout(function () {});
+    sbPost('create-order', { ping: true }).catch(function () {});
+  }
+  $$('[data-donate], a[href$="/donate/"], #custom-amount').forEach(function (el) {
+    ['pointerenter', 'touchstart', 'focus'].forEach(function (ev) { el.addEventListener(ev, warm, { once: true, passive: true }); });
+  });
+  if ($('#custom-amount')) { if (window.requestIdleCallback) window.requestIdleCallback(warm, { timeout: 3000 }); else setTimeout(warm, 1500); }
+  // "Opening secure payment…" indicator so the click never feels dead
+  function busy(on) {
+    var b = $('#pay-busy');
+    if (!b) {
+      b = document.createElement('div'); b.id = 'pay-busy'; b.className = 'pay-busy'; b.hidden = true;
+      b.innerHTML = '<div><span class="pay-spin"></span>' + (document.documentElement.lang === 'hi' ? 'सुरक्षित भुगतान खुल रहा है…' : 'Opening secure payment…') + '</div>';
+      document.body.appendChild(b);
+    }
+    b.hidden = !on;
   }
   function checkout(amount, purpose, name) {
-    var url = modal && modal.dataset.sbUrl, key = modal && modal.dataset.sbKey;
-    if (!url || !key) return openPay(amount);
+    if (!modal || !modal.dataset.sbUrl || !modal.dataset.sbKey) return openPay(amount);
     var hi = document.documentElement.lang === 'hi';
-    fetch(url + '/functions/v1/create-order', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key },
-      body: JSON.stringify({ amount: amount, purpose: purpose, name: name })
-    }).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (o) {
-      loadCheckout(function (ok) {
-        if (!ok) return openPay(amount);
-        var rz = new window.Razorpay({
-          key: o.key_id, order_id: o.order_id, amount: o.amount, currency: 'INR',
-          name: 'Hariom Ashram Kadwapani | हरिओम आश्रम',
-          config: { display: { language: hi ? 'hi' : 'en' } },
-          description: hi ? 'दान' : 'Donation',
-          prefill: name ? { name: name } : undefined,
-          theme: { color: '#b45309' },
-          handler: function (resp) {
-            var q = '?a=' + encodeURIComponent(o.amount / 100) + '&p=' + encodeURIComponent(resp && resp.razorpay_payment_id || '') + (name ? '&n=' + encodeURIComponent(name) : '');
-            location.href = (hi ? '/hi' : '') + '/thank-you/' + q;
-          }
-        });
-        rz.open();
+    busy(true);
+    var fail = function () { busy(false); openPay(amount); };
+    var ctl = window.AbortController ? new AbortController() : null, timer = setTimeout(function () { if (ctl) ctl.abort(); }, 20000);
+    // order creation and Razorpay's script load run in parallel
+    var order = sbPost('create-order', { amount: amount, purpose: purpose, name: name }, ctl && ctl.signal).then(function (r) { if (!r.ok) throw 0; return r.json(); });
+    var script = new Promise(function (res) { loadCheckout(res); });
+    Promise.all([order, script]).then(function (v) {
+      clearTimeout(timer); var o = v[0];
+      if (!v[1]) return fail();
+      var rz = new window.Razorpay({
+        key: o.key_id, order_id: o.order_id, amount: o.amount, currency: 'INR',
+        name: 'Hariom Ashram Kadwapani | हरिओम आश्रम',
+        config: { display: { language: hi ? 'hi' : 'en' } },
+        description: hi ? 'दान' : 'Donation',
+        prefill: name ? { name: name } : undefined,
+        theme: { color: '#b45309' },
+        modal: { ondismiss: function () { busy(false); } },
+        handler: function (resp) {
+          var q = '?a=' + encodeURIComponent(o.amount / 100) + '&p=' + encodeURIComponent(resp && resp.razorpay_payment_id || '') + (name ? '&n=' + encodeURIComponent(name) : '');
+          location.href = (hi ? '/hi' : '') + '/thank-you/' + q;
+        }
       });
-    }).catch(function () { openPay(amount); });
+      rz.open(); setTimeout(function () { busy(false); }, 600);
+    }).catch(function () { clearTimeout(timer); fail(); });
   }
   window.HariomDonate = { start: function (d) { if (d && d.amount) checkout(d.amount, d.purpose); else askAmount(); } };
   if (modal) {
