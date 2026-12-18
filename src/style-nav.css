@@ -69,7 +69,7 @@
 .site-footer h2::after{display:none}
 .site-footer a{color:#e9f3e6;text-decoration:none}
 .site-footer a:hover{color:#ffc58a;text-decoration:none}
-.foot-grid{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding:56px 0 40px}
+.foot-grid{display:grid;grid-template-columns:1.5fr .8fr .8fr 1.3fr;gap:36px;padding:56px 0 40px}
 .foot-logo{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .foot-logo-img{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#fff;flex:none}
 .foot-logo-img img{width:auto;height:46px}
@@ -143,10 +143,7 @@ html.pay-open{overflow:hidden}
 .bank-opt+.bank-opt{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
 .bank-opt h4{margin:0 0 8px;font-size:1rem}
 dd{overflow-wrap:anywhere}
-.foot-pay{background:#10281a;border-bottom:1px solid rgba(255,255,255,.12)}
-.foot-pay-in{display:flex;gap:28px;align-items:center;padding:28px 0}
-.foot-qr{flex:none}.foot-qr img{display:block;width:140px;height:auto;border-radius:10px;background:#fff}
-.foot-banks .foot-h{margin:0 0 12px}.foot-banks p{margin:12px 0 0;color:#a9c2a9}
-.foot-bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;line-height:1.55}
-.foot-bank-grid strong{color:#fff}
-@media(max-width:760px){.foot-pay-in{flex-direction:column;align-items:flex-start}.foot-bank-grid{grid-template-columns:1fr}}
+.foot-pay .foot-qr img{display:block;width:150px;height:auto;border-radius:10px;background:#fff;margin:0 0 14px}
+.foot-bank{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.88rem;line-height:1.45}
+.foot-bank dt{color:#fff;font-weight:600}.foot-bank dd{color:#c9dcc9;overflow-wrap:anywhere}
+@media(max-width:960px){.foot-pay{grid-column:1/-1}}

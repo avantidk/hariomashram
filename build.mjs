@@ -32,7 +32,7 @@ const pages = [
 
 { key: 'transparency', path: 'transparency/', title: ['Transparency & Bank Details', 'पारदर्शिता एवं बैंक विवरण'],
   desc: ['Bank account details and 80G tax exemption registration of Hariom Ashram Kadwapani.', 'हरिओम आश्रम कड़वापानी के बैंक खाते का विवरण और 80G कर-छूट पंजीकरण।'],
-  body: (L, u) => `<div class="container"><div class="two-col pay-cols">${qrBox(L)}${bankBox(L)}</div><div class="two-col" style="margin-top:32px"><div class="box"><h3>${L('Tax Exemption (80G)', 'कर-छूट (80G)')}</h3><p>${L(ORG.tax80g, 'आयकर अधिनियम की धारा 80G(5)(iii) के अंतर्गत कर-मुक्त, पंजीकरण संख्या AABTH0927L22LK01')}</p><p class="note">${L('Other certificates and registrations can be listed here.', 'अन्य प्रमाणपत्र और पंजीकरण यहाँ सूचीबद्ध किए जा सकते हैं।')}</p></div></div></div>` },
+  body: (L, u) => `<div class="container"><div class="two-col pay-cols">${qrBox(L)}${bankBox(L, true)}</div><div class="two-col" style="margin-top:32px"><div class="box"><h3>${L('Tax Exemption (80G)', 'कर-छूट (80G)')}</h3><p>${L(ORG.tax80g, 'आयकर अधिनियम की धारा 80G(5)(iii) के अंतर्गत कर-मुक्त, पंजीकरण संख्या AABTH0927L22LK01')}</p><p class="note">${L('Other certificates and registrations can be listed here.', 'अन्य प्रमाणपत्र और पंजीकरण यहाँ सूचीबद्ध किए जा सकते हैं।')}</p></div></div></div>` },
 
 { key: 'blog', path: 'blog/', title: ['Blog', 'ब्लॉग'],
   desc: ['News, stories and updates from Hariom Ashram Kadwapani: cow care, gurukul and environment.', 'हरिओम आश्रम कड़वापानी की खबरें, कहानियाँ और अपडेट: गौसेवा, गुरुकुल और पर्यावरण।'],
@@ -182,15 +182,14 @@ function render(page, lang = 'en') {
   const langSwitch = `<a class="lang-switch" href="${altPath}" hreflang="${other}" lang="${other}" data-lang-toggle="${other}">${btnLabel}</a>`;
   const footName = L(ORG.name.en, ORG.name.hi), footAddr = L(ORG.addr.en, ORG.addr.hi);
   const footer = `<footer class="site-footer">
-  ${footPay(L)}
   <div class="container foot-grid">
     <div class="foot-brand"><a class="foot-logo" href="${u('')}"><span class="foot-logo-img"><img src="/assets/logo.webp" alt="" width="${LOGO_W}" height="64" loading="lazy" decoding="async"></span><span><strong>${footName}</strong><small>गौशाला । गुरुकुल । पर्यावरण</small></span></a>
       <p>${L('A not-for-profit ashram serving cows, children and the environment near Dehradun since 2006.', '2006 से देहरादून के पास गौमाता, बच्चों और पर्यावरण की सेवा करने वाला एक गैर-लाभकारी आश्रम।')}</p>
       <ul class="foot-contact"><li>${icon('pin')}<span>${footAddr}</span></li><li>${icon('phone')}<span>${ORG.phones.map(p => `<a href="tel:${p.tel}">${p.display}</a>`).join('<br>')}</span></li><li>${icon('whatsapp-f')}<a href="${ORG.whatsapp}" target="_blank" rel="noopener">WhatsApp ${ORG.whatsappDisplay}</a></li><li>${icon('mail')}<a href="mailto:${ORG.email}">${ORG.email}</a></li><li>${icon('shield')}<span>${taxShort(L)}</span></li></ul>
       <p class="social">${socialLinks()}</p></div>
-    ${fcol(L('Our Work', 'हमारा कार्य'), [['animal-rescue/', L('Animal Rescue', 'पशु रक्षा')], ['gaushalas-cow-shelters/', L('Gaushalas', 'गौशालाएँ')], ['gurukul/', L('Gurukul', 'गुरुकुल')], ['environment/', L('Environment', 'पर्यावरण')], ['our-work/', L('All our work', 'हमारे सभी कार्य')]])}
-    ${fcol(L('Get Involved', 'जुड़ें'), [['donate/', L('Donate', 'दान करें')], ['campaigns/', L('Campaigns', 'अभियान')], ['csr/', L('CSR Partnership', 'CSR साझेदारी')], ['contact/', L('Visit or Volunteer', 'आश्रम आएँ या स्वयंसेवा करें')], ['faq/', L('FAQ', 'सामान्य प्रश्न')]])}
-    ${fcol(L('Organisation', 'संस्था'), [['about-hariom-ashram/', L('About Us', 'हमारे बारे में')], ['transparency/', L('Transparency', 'पारदर्शिता')], ['blog/', L('Blog', 'ब्लॉग')], ['contact/', L('Contact Us', 'संपर्क करें')]])}
+    ${fcol(L('Our Work', 'हमारा कार्य'), [['animal-rescue/', L('Animal Rescue', 'पशु रक्षा')], ['gaushalas-cow-shelters/', L('Gaushalas', 'गौशालाएँ')], ['gurukul/', L('Gurukul', 'गुरुकुल')], ['environment/', L('Environment', 'पर्यावरण')]])}
+    ${fcol(L('Quick Links', 'त्वरित लिंक'), [['donate/', L('Donate', 'दान करें')], ['campaigns/', L('Campaigns', 'अभियान')], ['about-hariom-ashram/', L('About Us', 'हमारे बारे में')], ['transparency/', L('Transparency', 'पारदर्शिता')], ['contact/', L('Contact Us', 'संपर्क करें')]])}
+    ${footPay(L)}
   </div>
   <div class="foot-bottom"><div class="container"><p>© ${new Date().getFullYear()} ${footName}. ${L('All rights reserved.', 'सर्वाधिकार सुरक्षित।')}</p>
     <nav class="legal-links" aria-label="${L('Legal', 'कानूनी')}">${lnk('privacy-policy/', L('Privacy Policy', 'गोपनीयता नीति'))}${lnk('terms-and-conditions/', L('Terms & Conditions', 'नियम एवं शर्तें'))}${lnk('refund-policy/', L('Refund Policy', 'धनवापसी नीति'))}</nav></div></div>
