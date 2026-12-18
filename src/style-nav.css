@@ -136,3 +136,17 @@ html.pay-open{overflow:hidden}
 .pay-foot span{display:flex;align-items:center;gap:6px}
 .pay-foot a{color:var(--orange-d);font-weight:600;display:inline-flex;align-items:center;gap:4px}
 @media(max-width:560px){.pay-modal{padding:0}.pay-box{width:100%;height:100%;border-radius:0}}
+
+/* ===== Payment: QR + bank accounts ===== */
+.pay-cols{align-items:start}
+.qr-box{text-align:center}.qr-box img{display:block;margin:0 auto 12px;max-width:100%;height:auto;border-radius:12px}
+.bank-opt+.bank-opt{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+.bank-opt h4{margin:0 0 8px;font-size:1rem}
+dd{overflow-wrap:anywhere}
+.foot-pay{background:#10281a;border-bottom:1px solid rgba(255,255,255,.12)}
+.foot-pay-in{display:flex;gap:28px;align-items:center;padding:28px 0}
+.foot-qr{flex:none}.foot-qr img{display:block;width:140px;height:auto;border-radius:10px;background:#fff}
+.foot-banks .foot-h{margin:0 0 12px}.foot-banks p{margin:12px 0 0;color:#a9c2a9}
+.foot-bank-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;line-height:1.55}
+.foot-bank-grid strong{color:#fff}
+@media(max-width:760px){.foot-pay-in{flex-direction:column;align-items:flex-start}.foot-bank-grid{grid-template-columns:1fr}}

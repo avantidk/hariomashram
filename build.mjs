@@ -4,7 +4,7 @@ import path from 'node:path';
 import { SITE_URL, ORG } from './src/config.mjs';
 import { posts } from './src/posts.mjs';
 import { esc, img, icon, webpSize } from './src/helpers.mjs';
-import { taxNote, bankBox, workCards, cta } from './src/blocks.mjs';
+import { taxNote, bankBox, qrBox, footPay, workCards, cta } from './src/blocks.mjs';
 import contentPages from './src/content.mjs';
 import legalPages from './src/legal.mjs';
 import { campaigns, campaignPages } from './src/campaigns.mjs';
@@ -28,11 +28,11 @@ const donateCards = (L) => `
 const pages = [
 { key: 'donate', path: 'donate/', title: ['Donate', 'दान करें'],
   desc: ['Donate to Hariom Ashram Kadwapani for cow care, gurukul education and the environment. 80G tax benefit available.', 'गौसेवा, गुरुकुल शिक्षा और पर्यावरण के लिए हरिओम आश्रम कड़वापानी को दान करें। 80G कर-लाभ उपलब्ध।'],
-  body: (L, u) => `<div class="container">${donateCards(L)}${taxNote(L)}<div class="two-col" style="margin-top:32px">${bankBox(L)}<div class="photo">${img('calf-at-ashram', L('A young calf at the ashram', 'आश्रम का एक बछड़ा'), 560, 560)}</div></div></div>` },
+  body: (L, u) => `<div class="container">${donateCards(L)}${taxNote(L)}<div class="two-col pay-cols" style="margin-top:32px">${qrBox(L)}${bankBox(L)}</div></div>` },
 
 { key: 'transparency', path: 'transparency/', title: ['Transparency & Bank Details', 'पारदर्शिता एवं बैंक विवरण'],
   desc: ['Bank account details and 80G tax exemption registration of Hariom Ashram Kadwapani.', 'हरिओम आश्रम कड़वापानी के बैंक खाते का विवरण और 80G कर-छूट पंजीकरण।'],
-  body: (L, u) => `<div class="container"><div class="two-col">${bankBox(L)}<div class="box"><h3>${L('Tax Exemption (80G)', 'कर-छूट (80G)')}</h3><p>${L(ORG.tax80g, 'आयकर अधिनियम की धारा 80G(5)(iii) के अंतर्गत कर-मुक्त, पंजीकरण संख्या AABTH0927L22LK01')}</p><p class="note">${L('Other certificates and registrations can be listed here.', 'अन्य प्रमाणपत्र और पंजीकरण यहाँ सूचीबद्ध किए जा सकते हैं।')}</p></div></div></div>` },
+  body: (L, u) => `<div class="container"><div class="two-col pay-cols">${qrBox(L)}${bankBox(L)}</div><div class="two-col" style="margin-top:32px"><div class="box"><h3>${L('Tax Exemption (80G)', 'कर-छूट (80G)')}</h3><p>${L(ORG.tax80g, 'आयकर अधिनियम की धारा 80G(5)(iii) के अंतर्गत कर-मुक्त, पंजीकरण संख्या AABTH0927L22LK01')}</p><p class="note">${L('Other certificates and registrations can be listed here.', 'अन्य प्रमाणपत्र और पंजीकरण यहाँ सूचीबद्ध किए जा सकते हैं।')}</p></div></div></div>` },
 
 { key: 'blog', path: 'blog/', title: ['Blog', 'ब्लॉग'],
   desc: ['News, stories and updates from Hariom Ashram Kadwapani: cow care, gurukul and environment.', 'हरिओम आश्रम कड़वापानी की खबरें, कहानियाँ और अपडेट: गौसेवा, गुरुकुल और पर्यावरण।'],
@@ -182,6 +182,7 @@ function render(page, lang = 'en') {
   const langSwitch = `<a class="lang-switch" href="${altPath}" hreflang="${other}" lang="${other}" data-lang-toggle="${other}">${btnLabel}</a>`;
   const footName = L(ORG.name.en, ORG.name.hi), footAddr = L(ORG.addr.en, ORG.addr.hi);
   const footer = `<footer class="site-footer">
+  ${footPay(L)}
   <div class="container foot-grid">
     <div class="foot-brand"><a class="foot-logo" href="${u('')}"><span class="foot-logo-img"><img src="/assets/logo.webp" alt="" width="${LOGO_W}" height="64" loading="lazy" decoding="async"></span><span><strong>${footName}</strong><small>गौशाला । गुरुकुल । पर्यावरण</small></span></a>
       <p>${L('A not-for-profit ashram serving cows, children and the environment near Dehradun since 2006.', '2006 से देहरादून के पास गौमाता, बच्चों और पर्यावरण की सेवा करने वाला एक गैर-लाभकारी आश्रम।')}</p>

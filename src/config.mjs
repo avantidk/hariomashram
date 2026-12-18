@@ -29,5 +29,11 @@ export const ORG = {
     name: 'HARI OM ASHRAM KADWAPANI',
     acc: '1768 1020 0000 0897'
   },
+  bank2: {
+    bank: 'HDFC Bank, Santosh Tower, Saharanpur Rd, Majra, Dehradun 248001',
+    ifsc: 'HDFC0004879',
+    name: 'HARIOM ASHRAM TIMLI',
+    acc: '5020 0074 3855 48'
+  },
   tax80g: 'Tax exempted under section 80G(5)(iii) of Income Tax Act vide registration No AABTH0927L22LK01'
 };
