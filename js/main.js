@@ -37,7 +37,7 @@
         progs.forEach(function (p) {
           var raised = Number(p.dataset.raised) + (add[p.dataset.purpose] || 0);
           p.querySelector('strong').textContent = '₹' + raised.toLocaleString('en-IN');
-          p.querySelector('.bar span').style.width = Math.max(2, Math.min(100, Math.round(raised / p.dataset.goal * 100))) + '%';
+          p.querySelector('.bar span').style.width = Math.max(raised ? 2 : 0, Math.min(100, Math.round(raised / p.dataset.goal * 100))) + '%';
         });
       }).catch(function () {});
   }

@@ -75,7 +75,7 @@ export const campaigns = [
         ['Eligible for 80G tax exemption', '80G कर-छूट के लिए पात्र']])}`,
       `<h2>${L('Be a Part of This Noble Cause', 'इस पुनीत कार्य के सहभागी बनें')}</h2><p>${L('Contact us today to arrange a meal. Jai Gau Mata!', 'भोजन की व्यवस्था के लिए आज ही संपर्क करें। जय गौमाता!')}</p><p><a class="btn btn-ghost dark" href="${u('contact/')}">${icon('mail')} ${L('Contact us', 'संपर्क करें')}</a></p>`] },
 
-  { slug: 'celebrate-with-us', icon: 'gift', img: 'gurukul-children-prasad', iw: 560, ih: 560, raised: 0, goal: 0, amounts: [500, 1000, 2100, 3100, 5100], purpose: 'celebrate',
+  { slug: 'celebrate-with-us', icon: 'gift', img: 'gurukul-children-prasad', iw: 560, ih: 560, raised: 0, goal: 200000, amounts: [500, 1000, 2100, 3100, 5100], purpose: 'celebrate',
     title: { en: 'Celebrate With Us', hi: 'हमारे साथ उत्सव मनाएँ' },
     short: { en: 'Share the joy of your birthday, anniversary or wedding with Gurukul children and cows.', hi: 'अपने जन्मदिन, वर्षगाँठ या विवाह की खुशी गुरुकुल के बच्चों और गौमाताओं के साथ बाँटें।' },
     alt: { en: 'Gurukul children praying before a meal', hi: 'भोजन से पहले प्रार्थना करते गुरुकुल के बच्चे' },
@@ -118,7 +118,7 @@ export const campaigns = [
 
 export const bySlug = Object.fromEntries(campaigns.map(c => [c.slug, c]));
 
-const progress = (L, c) => c.goal ? `<div class="prog" data-purpose="${c.purpose}" data-raised="${c.raised}" data-goal="${c.goal}"><div class="bar"><span style="width:${Math.max(2, Math.min(100, Math.round(c.raised / c.goal * 100)))}%"></span></div><p><strong>${inr(c.raised)}</strong> ${L('raised', 'जुटाए गए')} · ${L('Goal', 'लक्ष्य')} ${inr(c.goal)}</p></div>` : '';
+const progress = (L, c) => c.goal ? `<div class="prog" data-purpose="${c.purpose}" data-raised="${c.raised}" data-goal="${c.goal}"><div class="bar"><span style="width:${Math.max(c.raised ? 2 : 0, Math.min(100, Math.round(c.raised / c.goal * 100)))}%"></span></div><p><strong>${inr(c.raised)}</strong> ${L('raised', 'जुटाए गए')} · ${L('Goal', 'लक्ष्य')} ${inr(c.goal)}</p></div>` : '';
 
 export const campaignCard = (L, u, c) => `<a class="card link camp" href="${u('campaigns/' + c.slug + '/')}">${img(c.img, L(c.alt.en, c.alt.hi), c.iw, c.ih)}<h3>${icon(c.icon)} ${L(c.title.en, c.title.hi)}</h3><p>${L(c.short.en, c.short.hi)}</p>${progress(L, c)}<span class="more">${L('Donate', 'दान करें')} ${icon('arrow')}</span></a>`;
 
