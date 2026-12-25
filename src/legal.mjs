@@ -27,7 +27,7 @@ const legalPage = (L, u, intro, sections) => `<div class="container prose">${upd
 // ---------------- FAQ ----------------
 const faqs = [
   ['What is Hariom Ashram Kadwapani?', 'हरिओम आश्रम कड़वापानी क्या है?',
-   'Hariom Ashram is a not-for-profit organisation at Kadwapani, Karbari Grant, Dehradun, founded in 2006 by Mahant Anupamand Giri Ji Maharaj. It runs gaushalas for rescued cows, a gurukul for underprivileged children and environment work such as tree plantation.',
+   'Hariom Ashram is a not-for-profit organisation at Kadwapani, Karbari Grant, Dehradun, founded in 2006 by Mahant Anupamanand Giri Ji Maharaj. It runs gaushalas for rescued cows, a gurukul for underprivileged children and environment work such as tree plantation.',
    'हरिओम आश्रम कड़वापानी, करबारी ग्रांट, देहरादून स्थित एक गैर-लाभकारी संस्था है, जिसकी स्थापना 2006 में महंत अनुपमानंद गिरि जी महाराज ने की। यह रेस्क्यू की गई गायों के लिए गौशालाएँ, वंचित बच्चों के लिए गुरुकुल और वृक्षारोपण जैसे पर्यावरण कार्य करता है।'],
   ['How can I donate?', 'मैं दान कैसे कर सकता/सकती हूँ?',
    'Click any Donate button on this website to pay online through Razorpay, our secure payment partner, using UPI, card, net banking or wallet. You can also donate by bank transfer to the ashram’s account (details are on the Donate and Transparency pages).',

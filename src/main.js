@@ -149,13 +149,14 @@
       var close = function () { d.hidden = true; };
       d.addEventListener('click', function (e) {
         if (e.target === d || e.target.closest('.amt-x')) return close();
-        var c = e.target.closest('[data-v]'); if (c) { $('#am-amt').value = c.dataset.v; return; }
+        var c = e.target.closest('[data-v]'); if (c) { $('#am-amt').value = c.dataset.v; d.querySelector('.amt-err').textContent = ''; return; }
         if (e.target.closest('.amt-go')) {
           var a = Number($('#am-amt').value);
           if (!a || a < 1) { d.querySelector('.amt-err').textContent = hi ? 'कृपया सही राशि दर्ज करें।' : 'Please enter a valid amount.'; return; }
           close(); checkout(a, 'general', $('#am-name').value.trim());
         }
       });
+      $('#am-amt').addEventListener('input', function () { d.querySelector('.amt-err').textContent = ''; });
       document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !d.hidden) close(); });
     }
     d.hidden = false; d.querySelector('.amt-err').textContent = ''; $('#am-amt').focus();
@@ -237,7 +238,7 @@
     var url = modal && modal.dataset.sbUrl, key = modal && modal.dataset.sbKey;
     if (url && key) {
       fetch(url + '/rest/v1/contact_messages', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=minimal' }, body: JSON.stringify({ name: name, contact: contact, message: text }) })
-        .then(function (r) { if (!r.ok) throw 0; $('#form-msg').textContent = f.dataset.sent; f.reset(); })
+        .then(function (r) { if (!r.ok) throw 0; $('#form-msg').textContent = f.dataset.done; f.reset(); })
         .catch(function () { location.href = 'mailto:' + f.dataset.email + '?subject=' + encodeURIComponent(f.dataset.subject + ': ' + name) + '&body=' + encodeURIComponent(body); $('#form-msg').textContent = f.dataset.sent; });
       return;
     }

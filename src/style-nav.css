@@ -109,8 +109,8 @@ html[lang=hi] .foot-h{letter-spacing:0;font-size:.95rem}
 .faq[open]{border-color:#f3c999;box-shadow:0 6px 18px rgba(0,0,0,.05)}
 .faq summary{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:16px 20px;cursor:pointer;list-style:none}
 .faq summary::-webkit-details-marker{display:none}
-.faq summary h2{font-family:inherit;font-size:1.02rem;font-weight:600;margin:0;color:var(--ink)}
-html[lang=hi] .faq summary h2{font-family:"Noto Sans Devanagari",sans-serif}
+.faq summary h2,.faq summary h3{font-family:inherit;font-size:1.02rem;font-weight:600;margin:0;color:var(--ink)}
+html[lang=hi] .faq summary h2,html[lang=hi] .faq summary h3{font-family:"Noto Sans Devanagari",sans-serif}
 .faq summary h2::after{display:none}
 .faq-i{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:50%;background:#eef6ee;color:var(--green-d);transition:transform .2s}
 .faq[open] .faq-i{transform:rotate(180deg);background:var(--orange);color:#fff}
@@ -147,3 +147,19 @@ dd{overflow-wrap:anywhere}
 .foot-bank{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0;font-size:.88rem;line-height:1.45}
 .foot-bank dt{color:#fff;font-weight:600}.foot-bank dd{color:#c9dcc9;overflow-wrap:anywhere}
 @media(max-width:960px){.foot-pay{grid-column:1/-1}}
+
+/* ===== Spacing fixes ===== */
+/* closing green band: space above it, no white strip before the footer */
+.section:has(>.join:last-child){padding-bottom:0}
+.container+.join{margin-top:48px}
+/* neighbouring buttons never touch, side by side or stacked */
+.btn+.btn{margin-left:8px}
+.actions .btn+.btn{margin-left:0}
+@media(max-width:600px){.btn+.btn:not(.nav-donate){margin-left:0}.join .btn,.legal-contact .btn,.camp-main .btn{margin:4px}.legal-contact .btn,.camp-main .btn{margin-left:0}}
+/* campaign cards: three per row, last row centred */
+@media(min-width:1001px){.cards.camps{display:flex;flex-wrap:wrap;justify-content:center}.cards.camps>.card{flex:0 0 calc((100% - 40px)/3)}}
+.amt-chips button{font-family:inherit}
+/* Donate button stays visible in the phone header */
+@media(max-width:1000px){.nav-donate{display:inline-block;padding:8px 14px;font-size:.9rem;white-space:nowrap}}
+@media(max-width:560px){.nav-right{gap:7px}.nav-donate .i{display:none}.nav-donate{padding:7px 12px}.lang-switch{padding:6px 10px}.site-header .brand strong{font-size:1rem;line-height:1.2;display:block;max-width:4.6em}}
+@media(max-width:350px){.nav-donate{display:none}}

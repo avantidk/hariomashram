@@ -32,7 +32,7 @@ const pages = [
 
 { key: 'transparency', path: 'transparency/', title: ['Transparency & Bank Details', 'पारदर्शिता एवं बैंक विवरण'],
   desc: ['Bank account details and 80G tax exemption registration of Hariom Ashram Kadwapani.', 'हरिओम आश्रम कड़वापानी के बैंक खाते का विवरण और 80G कर-छूट पंजीकरण।'],
-  body: (L, u) => `<div class="container"><div class="two-col pay-cols">${qrBox(L)}${bankBox(L, true)}</div><div class="two-col" style="margin-top:32px"><div class="box"><h3>${L('Tax Exemption (80G)', 'कर-छूट (80G)')}</h3><p>${L(ORG.tax80g, 'आयकर अधिनियम की धारा 80G(5)(iii) के अंतर्गत कर-मुक्त, पंजीकरण संख्या AABTH0927L22LK01')}</p><p class="note">${L('Other certificates and registrations can be listed here.', 'अन्य प्रमाणपत्र और पंजीकरण यहाँ सूचीबद्ध किए जा सकते हैं।')}</p></div></div></div>` },
+  body: (L, u) => `<div class="container"><div class="two-col pay-cols">${qrBox(L)}${bankBox(L, true)}</div><div class="two-col" style="margin-top:32px"><div class="box"><h3>${L('Tax Exemption (80G)', 'कर-छूट (80G)')}</h3><p>${L(ORG.tax80g, 'आयकर अधिनियम की धारा 80G(5)(iii) के अंतर्गत कर-मुक्त, पंजीकरण संख्या AABTH0927L22LK01')}</p></div></div></div>` },
 
 { key: 'blog', path: 'blog/', title: ['Blog', 'ब्लॉग'],
   desc: ['News, stories and updates from Hariom Ashram Kadwapani: cow care, gurukul and environment.', 'हरिओम आश्रम कड़वापानी की खबरें, कहानियाँ और अपडेट: गौसेवा, गुरुकुल और पर्यावरण।'],
@@ -96,7 +96,7 @@ const pages = [
   <address><p class="row">${icon('home')}<strong>${L(ORG.name.en, ORG.name.hi)}</strong></p><p class="row">${icon('pin')}<span>${L(ORG.addr.en, ORG.addr.hi)}</span></p>${ORG.phones.map(p => `<p class="row">${icon(p.whatsapp ? 'whatsapp-f' : 'phone')}<span><a href="tel:${p.tel}">${p.display}</a>${p.whatsapp ? ` · <a href="${ORG.whatsapp}" target="_blank" rel="noopener">${L('WhatsApp', 'WhatsApp')}</a>` : ''}</span></p>`).join('')}<p class="row">${icon('mail')}<a href="mailto:${ORG.email}">${ORG.email}</a></p></address>
   <p class="social">${socialLinks()}</p>
   <a class="btn btn-ghost dark" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Kadwapani+Karbari+Grant+Dehradun+248171">${L('Open in Google Maps', 'गूगल मैप्स में खोलें')}</a></div>
-  <form id="contact-form" class="form" novalidate data-fill="${L('Please fill all fields.', 'कृपया सभी फ़ील्ड भरें।')}" data-email="${ORG.email}" data-subject="${L('Message from the website', 'वेबसाइट से संदेश')}" data-sent="${L('Your email app has opened with the message. Please press Send there. You can also write to us on WhatsApp.', 'आपका ईमेल ऐप संदेश के साथ खुल गया है। कृपया वहाँ भेजें दबाएँ। आप WhatsApp पर भी लिख सकते हैं।')}">
+  <form id="contact-form" class="form" novalidate data-fill="${L('Please fill all fields.', 'कृपया सभी फ़ील्ड भरें।')}" data-email="${ORG.email}" data-subject="${L('Message from the website', 'वेबसाइट से संदेश')}" data-done="${L('Thank you! We have received your message and will reply soon.', 'धन्यवाद! हमें आपका संदेश मिल गया है। हम शीघ्र उत्तर देंगे।')}" data-sent="${L('Your email app has opened with the message. Please press Send there. You can also write to us on WhatsApp.', 'आपका ईमेल ऐप संदेश के साथ खुल गया है। कृपया वहाँ भेजें दबाएँ। आप WhatsApp पर भी लिख सकते हैं।')}">
   <label><span>${L('Your name', 'आपका नाम')}</span><input name="name" required autocomplete="name"></label>
   <label><span>${L('Email or phone', 'ईमेल या फोन')}</span><input name="contact" required></label>
   <label><span>${L('Message', 'संदेश')}</span><textarea name="message" rows="4" required></textarea></label>

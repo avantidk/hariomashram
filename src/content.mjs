@@ -32,9 +32,9 @@ export default [
       <p>${L('Founded in 2006, Hariom Ashram is a not-for-profit organisation at Kadwapani, Dehradun. Every rupee donated goes towards building well-run shelters for stray cows and caring for children.', '2006 में स्थापित हरिओम आश्रम, कड़वापानी, देहरादून में स्थित एक गैर-लाभकारी संस्था है। दान किया गया हर रुपया बेसहारा गायों के सुव्यवस्थित आश्रय और बच्चों की देखभाल में लगता है।')}</p>
       ${checks(L, [['Registered with the Animal Welfare Board', 'जीव जंतु कल्याण बोर्ड में पंजीकृत'], ['80G tax-exempt donations', '80G कर-मुक्त दान'], ['Bank details published openly', 'बैंक विवरण सार्वजनिक']])}
       <p style="margin-top:20px"><a class="btn btn-ghost dark" href="${u('about-hariom-ashram/')}">${L('Read more', 'और जानें')} ${icon('arrow')}</a></p></div></div>`),
-    section('alt', `<div class="sec-head"><p class="eyebrow dark">${L('What we do', 'हम क्या करते हैं')}</p><h2>${L('Three pillars of our work', 'हमारे कार्य के तीन स्तंभ')}</h2></div>${workCards(L, u)}`),
+    section('alt', `<div class="sec-head"><p class="eyebrow dark">${L('What we do', 'हम क्या करते हैं')}</p><h2>${L('Our areas of work', 'हमारे कार्य क्षेत्र')}</h2></div>${workCards(L, u)}`),
     section('', `<div class="sec-head"><p class="eyebrow dark">${L('Campaigns', 'अभियान')}</p><h2>${L('Support a cause close to your heart', 'अपने हृदय के निकट किसी कार्य का सहयोग करें')}</h2></div>
-      <div class="cards">${campaigns.map(c => campaignCard(L, u, c)).join('')}</div>`),
+      <div class="cards camps">${campaigns.map(c => campaignCard(L, u, c)).join('')}</div>`),
     section('alt', `<div class="sec-head"><p class="eyebrow dark">${L('Why give through us', 'हमारे माध्यम से दान क्यों')}</p><h2>${L('Transparent, direct and tax-exempt', 'पारदर्शी, सीधा और कर-मुक्त')}</h2></div>
       ${features(L, [
         ['shield', '80G tax exemption', '80G कर-छूट', 'Donations are tax exempted under section 80G(5)(iii).', 'दान धारा 80G(5)(iii) के अंतर्गत कर-मुक्त हैं।'],
@@ -58,7 +58,7 @@ export default [
       img('cows-in-shed', L('Cows resting in the gaushala shed', 'गौशाला के शेड में गौमाताएँ'), 600, 338))),
     section('alt', `<h2>${L('Our Journey', 'हमारी यात्रा')}</h2>
       ${features(L, [
-        ['award', 'Founded in 2006', '2006 में स्थापना', 'Founded by Mahant Anupamand Giri Ji Maharaj.', 'महंत अनुपमानंद गिरि जी महाराज द्वारा स्थापित।'],
+        ['award', 'Founded in 2006', '2006 में स्थापना', 'Founded by Mahant Anupamanand Giri Ji Maharaj.', 'महंत अनुपमानंद गिरि जी महाराज द्वारा स्थापित।'],
         ['heart', '30,000+ animals served', '30,000+ पशुओं की सेवा', 'Stray cows, dogs, cats, horses, buffaloes and other animals in two decades.', 'दो दशकों में बेसहारा गायें, कुत्ते, बिल्लियाँ, घोड़े, भैंसें और अन्य पशु।'],
         ['users', 'Community-built', 'समाज के सहयोग से निर्मित', 'Built through years of hard work and public support, without major industrial or political backing.', 'वर्षों की मेहनत और जन-सहयोग से निर्मित, किसी बड़े औद्योगिक या राजनीतिक सहारे के बिना।']
       ])}`),
@@ -71,7 +71,7 @@ export default [
       ])}`),
     section('alt', `<h2>${L('Our Team', 'हमारी टीम')}</h2>
       ${features(L, [
-        ['user', 'Mahant Anupamand Giri', 'महंत अनुपमानंद गिरि', 'Founder and Manager. Sanyasi of Juna Akhada, Haridwar.', 'संस्थापक एवं प्रबंधक। जूना अखाड़ा, हरिद्वार के संन्यासी।'],
+        ['user', 'Mahant Anupamanand Giri', 'महंत अनुपमानंद गिरि', 'Founder and Manager. Sanyasi of Juna Akhada, Haridwar.', 'संस्थापक एवं प्रबंधक। जूना अखाड़ा, हरिद्वार के संन्यासी।'],
         ['user', 'Nikhil Kamboj', 'निखिल कम्बोज', 'Secretary. Oversees administration and internal operations.', 'सचिव। प्रशासन और आंतरिक संचालन की देखरेख।'],
         ['user', 'Mukul Panwar', 'मुकुल पंवार', 'Member. Leads animal rescue operations and manages the gaushala.', 'सदस्य। पशु रेस्क्यू का नेतृत्व और गौशाला का प्रबंधन।']
       ])}`),
@@ -149,9 +149,9 @@ export default [
       img('fodder-shed-seva', L('Workers handling green fodder in the fodder shed', 'चारा शेड में हरा चारा संभालते कार्यकर्ता'), 640, 360))),
     section('alt', `<h2>${L('Our three gaushalas', 'हमारी तीन गौशालाएँ')}</h2>
       <div class="feat-grid">
-        <div class="feat"><span class="badge">${icon('pin')}</span><h3>Kadwapani</h3><p>${L('Karbari Grant, Shimla Bypass Road, Dehradun', 'करबारी ग्रांट, शिमला बाईपास रोड, देहरादून')}</p></div>
-        <div class="feat"><span class="badge">${icon('pin')}</span><h3>Chidibhelli</h3><p>${L('Timli, Vikasnagar, Dehradun, Uttarakhand', 'तिमली, विकासनगर, देहरादून, उत्तराखंड')}</p></div>
-        <div class="feat"><span class="badge">${icon('pin')}</span><h3>Khodri Majri</h3><p>${L('Near Dakpather Barrage, Himachal Pradesh', 'डाकपत्थर बैराज के पास, हिमाचल प्रदेश')}</p></div>
+        <div class="feat"><span class="badge">${icon('pin')}</span><h3>${L('Kadwapani', 'कड़वापानी')}</h3><p>${L('Karbari Grant, Shimla Bypass Road, Dehradun', 'करबारी ग्रांट, शिमला बाईपास रोड, देहरादून')}</p></div>
+        <div class="feat"><span class="badge">${icon('pin')}</span><h3>${L('Chidibhelli', 'चिड़ीभेली')}</h3><p>${L('Timli, Vikasnagar, Dehradun, Uttarakhand', 'तिमली, विकासनगर, देहरादून, उत्तराखंड')}</p></div>
+        <div class="feat"><span class="badge">${icon('pin')}</span><h3>${L('Khodri Majri', 'खोदरी माजरी')}</h3><p>${L('Near Dakpather Barrage, Himachal Pradesh', 'डाकपत्थर बैराज के पास, हिमाचल प्रदेश')}</p></div>
       </div>
       <p class="note">${L('Together the gaushalas can accommodate around 2,000 cows and 50 staff.', 'तीनों गौशालाओं में मिलाकर लगभग 2,000 गायों और 50 कर्मचारियों के रहने की व्यवस्था है।')}</p>`),
     section('', `<h2>${L('How the gaushalas are managed', 'गौशालाओं का संचालन')}</h2>
