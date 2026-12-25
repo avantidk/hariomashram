@@ -4,7 +4,8 @@ import { checks, steps, features, section, cta, taxNote } from './blocks.mjs';
 
 const inr = n => '₹' + Number(n).toLocaleString('en-IN');
 
-// Amounts raised / goals come from the original donation pages. They will be driven from Supabase later.
+// `raised` is the starting figure as of 25 Dec 2026. Online donations paid after that are added in the browser
+// from Supabase (campaign_totals, migration 004). Bank/UPI transfers are not seen there: add them to `raised` by hand.
 // Images are placeholders (existing photos) until the campaign photos are supplied: replace `img` with the new file name.
 export const campaigns = [
   { slug: 'cow-fodder-kit', icon: 'leaf', img: 'cow-eating-gaushala', iw: 480, ih: 480, raised: 2004, goal: 250000, amounts: [500, 1000, 1500, 2000, 3000], purpose: 'fodder',
@@ -117,7 +118,7 @@ export const campaigns = [
 
 export const bySlug = Object.fromEntries(campaigns.map(c => [c.slug, c]));
 
-const progress = (L, c) => c.goal ? `<div class="prog"><div class="bar"><span style="width:${Math.max(2, Math.min(100, Math.round(c.raised / c.goal * 100)))}%"></span></div><p><strong>${inr(c.raised)}</strong> ${L('raised', 'जुटाए गए')} · ${L('Goal', 'लक्ष्य')} ${inr(c.goal)}</p></div>` : '';
+const progress = (L, c) => c.goal ? `<div class="prog" data-purpose="${c.purpose}" data-raised="${c.raised}" data-goal="${c.goal}"><div class="bar"><span style="width:${Math.max(2, Math.min(100, Math.round(c.raised / c.goal * 100)))}%"></span></div><p><strong>${inr(c.raised)}</strong> ${L('raised', 'जुटाए गए')} · ${L('Goal', 'लक्ष्य')} ${inr(c.goal)}</p></div>` : '';
 
 export const campaignCard = (L, u, c) => `<a class="card link camp" href="${u('campaigns/' + c.slug + '/')}">${img(c.img, L(c.alt.en, c.alt.hi), c.iw, c.ih)}<h3>${icon(c.icon)} ${L(c.title.en, c.title.hi)}</h3><p>${L(c.short.en, c.short.hi)}</p>${progress(L, c)}<span class="more">${L('Donate', 'दान करें')} ${icon('arrow')}</span></a>`;
 

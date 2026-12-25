@@ -27,6 +27,21 @@
     });
   });
 
+  // Campaign progress: starting figure in the page + online donations paid since (keeps the starting figure if this fails)
+  var progs = $$('.prog[data-purpose]'), sb = $('#pay-modal');
+  if (progs.length && window.fetch && sb && sb.dataset.sbUrl) {
+    fetch(sb.dataset.sbUrl + '/rest/v1/rpc/campaign_totals', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: sb.dataset.sbKey }, body: '{}' })
+      .then(function (r) { if (!r.ok) throw 0; return r.json(); })
+      .then(function (rows) {
+        var add = {}; rows.forEach(function (r) { add[r.purpose] = Number(r.total) || 0; });
+        progs.forEach(function (p) {
+          var raised = Number(p.dataset.raised) + (add[p.dataset.purpose] || 0);
+          p.querySelector('strong').textContent = '₹' + raised.toLocaleString('en-IN');
+          p.querySelector('.bar span').style.width = Math.max(2, Math.min(100, Math.round(raised / p.dataset.goal * 100))) + '%';
+        });
+      }).catch(function () {});
+  }
+
   // Amount chips on campaign pages
   $$('[data-chip]').forEach(function (c) {
     c.addEventListener('click', function () {
