@@ -4,7 +4,7 @@ import { ORG } from './config.mjs';
 import { icon } from './helpers.mjs';
 import { cta } from './blocks.mjs';
 
-export const LEGAL_UPDATED = '2026-12-25';
+export const LEGAL_UPDATED = '2026-11-30';
 const fmt = (d, lang) => new Date(d).toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
 const updated = L => `<p class="updated">${L('Last updated: ' + fmt(LEGAL_UPDATED, 'en'), 'अंतिम अद्यतन: ' + fmt(LEGAL_UPDATED, 'hi'))}</p>`;
 const wa = L => `<a href="${ORG.whatsapp}" target="_blank" rel="noopener">${L('WhatsApp', 'WhatsApp')} ${ORG.whatsappDisplay}</a>`;
@@ -80,7 +80,7 @@ const privacyPage = {
         ['- To share updates about our work, if you have asked to receive them. You can ask us to stop at any time.', '- यदि आपने अनुरोध किया है, तो हमारे कार्य की जानकारी भेजने के लिए। आप कभी भी इसे बंद करने को कह सकते हैं।'],
         ['- To meet our legal, tax and audit obligations.', '- कानूनी, कर और ऑडिट दायित्वों को पूरा करने के लिए।']]],
       ['Sharing your information', 'जानकारी साझा करना', [
-        ['We do not sell, rent or trade your personal information. We share it only when needed: with the Income Tax Department for donation reporting, with payment providers to complete a payment, with an email service that delivers your contact form message to us, or when required by law.', 'हम आपकी व्यक्तिगत जानकारी बेचते, किराये पर देते या उसका व्यापार नहीं करते। हम इसे केवल आवश्यकता होने पर साझा करते हैं: दान की रिपोर्टिंग के लिए आयकर विभाग के साथ, भुगतान पूरा करने के लिए भुगतान प्रदाताओं के साथ, संपर्क फ़ॉर्म का संदेश हम तक पहुँचाने वाली ईमेल सेवा के साथ, या कानून द्वारा आवश्यक होने पर।']]],
+        ['We do not sell, rent or trade your personal information. We share it only when needed: with the Income Tax Department for donation reporting, with payment providers to complete a payment, or when required by law.', 'हम आपकी व्यक्तिगत जानकारी बेचते, किराये पर देते या उसका व्यापार नहीं करते। हम इसे केवल आवश्यकता होने पर साझा करते हैं: दान की रिपोर्टिंग के लिए आयकर विभाग के साथ, भुगतान पूरा करने के लिए भुगतान प्रदाताओं के साथ, या कानून द्वारा आवश्यक होने पर।']]],
       ['Cookies and local storage', 'कुकीज़ और लोकल स्टोरेज', [
         ['This website does not use advertising or tracking cookies. It saves only your language choice (English or Hindi) in your browser so the site opens in that language next time. Fonts are loaded from Google Fonts, which may receive your IP address.', 'यह वेबसाइट विज्ञापन या ट्रैकिंग कुकीज़ का उपयोग नहीं करती। यह केवल आपकी भाषा का चुनाव (अंग्रेज़ी या हिंदी) आपके ब्राउज़र में सहेजती है, ताकि अगली बार साइट उसी भाषा में खुले। फ़ॉन्ट Google Fonts से लोड होते हैं, जिसे आपका IP पता मिल सकता है।']]],
       ['Third-party links', 'अन्य वेबसाइटों के लिंक', [
