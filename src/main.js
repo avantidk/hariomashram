@@ -252,9 +252,15 @@
     var body = text + '\n\n— ' + name + '\n' + contact;
     var url = modal && modal.dataset.sbUrl, key = modal && modal.dataset.sbKey;
     if (url && key) {
-      fetch(url + '/rest/v1/contact_messages', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=minimal' }, body: JSON.stringify({ name: name, contact: contact, message: text }) })
+      var msgData = { name: name, contact: contact, message: text }, sendBtn = f.querySelector('button[type=submit]');
+      sendBtn.disabled = true;
+      // The function saves and emails the message; if it is unavailable, save directly; if that fails too, open the email app
+      sbPost('contact-message', msgData).then(function (r) { if (!r.ok) throw 0; return r; }).catch(function () {
+        return fetch(url + '/rest/v1/contact_messages', { method: 'POST', headers: { 'Content-Type': 'application/json', apikey: key, Authorization: 'Bearer ' + key, Prefer: 'return=minimal' }, body: JSON.stringify(msgData) });
+      })
         .then(function (r) { if (!r.ok) throw 0; $('#form-msg').textContent = f.dataset.done; f.reset(); })
-        .catch(function () { location.href = 'mailto:' + f.dataset.email + '?subject=' + encodeURIComponent(f.dataset.subject + ': ' + name) + '&body=' + encodeURIComponent(body); $('#form-msg').textContent = f.dataset.sent; });
+        .catch(function () { location.href = 'mailto:' + f.dataset.email + '?subject=' + encodeURIComponent(f.dataset.subject + ': ' + name) + '&body=' + encodeURIComponent(body); $('#form-msg').textContent = f.dataset.sent; })
+        .then(function () { sendBtn.disabled = false; });
       return;
     }
     location.href = 'mailto:' + f.dataset.email + '?subject=' + encodeURIComponent(f.dataset.subject + ': ' + name) + '&body=' + encodeURIComponent(body);
